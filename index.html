@@ -162,9 +162,15 @@
 
   .reward-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 10px;
     margin-bottom: 20px;
+  }
+
+  @media (max-width: 420px) {
+    .reward-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   .reward-option {
@@ -435,6 +441,11 @@
           <div class="reward-name">Nitro Yearly</div>
           <div class="reward-wait">3 day wait</div>
         </div>
+        <div class="reward-option" onclick="selectReward(this, 'Minecraft Redeem Code', 'discord')">
+          <div class="reward-icon">🎮</div>
+          <div class="reward-name">MC Redeem Code</div>
+          <div class="reward-wait">3 day wait</div>
+        </div>
       </div>
       <div class="error-msg" id="reward-error">Please select a reward</div>
     </div>
@@ -515,6 +526,7 @@
   const icons = {
     'Nitro Monthly': '⚡',
     'Nitro Yearly': '🚀',
+    'Minecraft Redeem Code': '🎮',
   };
 
   function selectReward(el, name) {
@@ -605,3 +617,4 @@
 </script>
 </body>
 </html>
+
