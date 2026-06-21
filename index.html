@@ -3,411 +3,604 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claim Your Reward</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<title>MCFA Rewards</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
-    --bg: #0b0c10;
-    --surface: #13141a;
-    --border: #1f2130;
-    --accent-nitro: #5865F2;
-    --accent-roblox: #e8333a;
-    --text: #f0f0f5;
-    --muted: #6b7080;
-    --glow-nitro: rgba(88,101,242,0.35);
-    --glow-roblox: rgba(232,51,58,0.35);
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --gold: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --glow: 0 0 30px rgba(124,58,237,0.4);
+    --glow2: 0 0 30px rgba(6,182,212,0.4);
   }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: 'Syne', sans-serif;
+    font-family: 'Rajdhani', sans-serif;
     min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    position: relative;
+    overflow-x: hidden;
   }
 
-  body::before, body::after {
+  body::before {
     content: '';
     position: fixed;
-    border-radius: 50%;
-    filter: blur(120px);
-    opacity: 0.12;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(124,58,237,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(6,182,212,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(245,158,11,0.04) 0%, transparent 40%);
     pointer-events: none;
-    transition: background 0.8s ease, opacity 0.8s ease;
+    z-index: 0;
   }
-  body::before { width: 500px; height: 500px; top: -100px; left: -100px; background: var(--accent-nitro); }
-  body::after  { width: 400px; height: 400px; bottom: -100px; right: -100px; background: var(--accent-roblox); }
-  body.roblox-mode::before { background: var(--accent-roblox); opacity: 0.08; }
-  body.roblox-mode::after  { background: var(--accent-roblox); opacity: 0.18; }
-  body.nitro-mode::before  { background: var(--accent-nitro); opacity: 0.18; }
-  body.nitro-mode::after   { background: var(--accent-nitro); opacity: 0.08; }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(124,58,237,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 20px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+    animation: fadeDown 0.8s ease;
+  }
+
+  .logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 50%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
 
   .card {
-    position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 48px 44px 44px;
-    width: 100%;
-    max-width: 440px;
-    z-index: 1;
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 32px 64px rgba(0,0,0,0.5);
-    animation: cardIn 0.6s cubic-bezier(0.22,1,0.36,1) both;
-  }
-  @keyframes cardIn {
-    from { opacity: 0; transform: translateY(28px) scale(0.97); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.6s ease;
   }
 
-  .badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 99px; padding: 5px 12px; font-size: 11px; font-weight: 600;
-    letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 22px;
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
   }
-  .badge span { width: 6px; height: 6px; background: #3dffa0; border-radius: 50%; display: inline-block; animation: blink 1.8s ease-in-out infinite; }
-  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
-  h1 { font-size: 28px; font-weight: 800; line-height: 1.15; margin-bottom: 8px; letter-spacing: -0.02em; }
-  .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 32px; line-height: 1.5; font-weight: 400; }
-
-  .reward-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
-
-  .reward-btn {
-    position: relative; background: rgba(255,255,255,0.03); border: 1.5px solid var(--border);
-    border-radius: 14px; padding: 18px 14px; cursor: pointer; transition: all 0.25s ease;
-    text-align: left; overflow: hidden; color: var(--text);
+  .card-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 24px;
   }
-  .reward-btn::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s ease; border-radius: 12px; }
-  .reward-btn:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.15); }
-  .reward-btn.nitro::before  { background: radial-gradient(circle at 30% 50%, var(--glow-nitro), transparent 70%); }
-  .reward-btn.roblox::before { background: radial-gradient(circle at 30% 50%, var(--glow-roblox), transparent 70%); }
-  .reward-btn:hover::before, .reward-btn.active::before { opacity: 1; }
-  .reward-btn.nitro.active  { border-color: var(--accent-nitro); box-shadow: 0 0 0 1px var(--accent-nitro), 0 8px 24px var(--glow-nitro); }
-  .reward-btn.roblox.active { border-color: var(--accent-roblox); box-shadow: 0 0 0 1px var(--accent-roblox), 0 8px 24px var(--glow-roblox); }
 
-  .reward-icon  { font-size: 28px; margin-bottom: 10px; display: block; position: relative; }
-  .reward-label { font-size: 13px; font-weight: 700; display: block; letter-spacing: 0.01em; position: relative; }
-  .reward-sub   { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; font-weight: 400; position: relative; font-family: 'DM Mono', monospace; }
-
-  .field-wrap {
-    overflow: hidden; max-height: 0; opacity: 0; transform: translateY(8px);
-    transition: max-height 0.4s cubic-bezier(0.22,1,0.36,1), opacity 0.35s ease, transform 0.35s cubic-bezier(0.22,1,0.36,1);
+  .form-group {
+    margin-bottom: 20px;
   }
-  .field-wrap.visible { max-height: 120px; opacity: 1; transform: translateY(0); }
 
-  .field-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
-
-  .input-row { display: flex; gap: 8px; margin-bottom: 28px; }
-
-  input[type="text"] {
-    flex: 1; background: rgba(255,255,255,0.04); border: 1.5px solid var(--border);
-    border-radius: 11px; padding: 13px 16px; font-size: 14px; font-family: 'DM Mono', monospace;
-    color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
   }
-  input[type="text"]::placeholder { color: var(--muted); }
-  input.nitro-focus:focus  { border-color: var(--accent-nitro); box-shadow: 0 0 0 3px var(--glow-nitro); }
-  input.roblox-focus:focus { border-color: var(--accent-roblox); box-shadow: 0 0 0 3px var(--glow-roblox); }
 
-  .claim-btn {
-    width: 100%; padding: 15px; border: none; border-radius: 12px;
-    font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700;
-    letter-spacing: 0.02em; cursor: pointer; transition: all 0.25s ease;
-    background: rgba(255,255,255,0.07); color: var(--muted); pointer-events: none;
-    position: relative; overflow: hidden;
-  }
-  .claim-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent); opacity: 0; transition: opacity 0.2s; }
-  .claim-btn:hover::after { opacity: 1; }
-  .claim-btn.ready { pointer-events: all; color: #fff; }
-  .claim-btn.nitro-ready  { background: var(--accent-nitro); box-shadow: 0 8px 24px var(--glow-nitro); }
-  .claim-btn.roblox-ready { background: var(--accent-roblox); box-shadow: 0 8px 24px var(--glow-roblox); }
-  .claim-btn.ready:hover  { transform: translateY(-2px); filter: brightness(1.1); }
-  .claim-btn.ready:active { transform: translateY(0); filter: brightness(0.95); }
-
-  /* ── Success overlay ── */
-  .success-overlay {
-    position: absolute; inset: 0; background: var(--surface); border-radius: 20px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 0; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; z-index: 10;
-    padding: 36px 32px;
-  }
-  .success-overlay.show { opacity: 1; pointer-events: all; }
-
-  .success-icon {
-    font-size: 54px; margin-bottom: 16px;
-    animation: popIn 0.55s cubic-bezier(0.22,1,0.36,1) both;
-  }
-  @keyframes popIn { from{transform:scale(0.3) rotate(-15deg);opacity:0} to{transform:scale(1) rotate(0deg);opacity:1} }
-
-  .success-title { font-size: 23px; font-weight: 800; margin-bottom: 8px; text-align: center; }
-
-  .success-dm-note {
-    font-size: 13.5px; color: var(--muted); text-align: center;
-    line-height: 1.65; margin-bottom: 24px; max-width: 280px;
-  }
-  .success-dm-note strong { color: var(--text); }
-
-  /* countdown box */
-  .countdown-box {
+  input {
     width: 100%;
     background: rgba(255,255,255,0.04);
     border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 16px 20px;
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+    background: rgba(124,58,237,0.06);
+  }
+
+  input::placeholder { color: var(--muted); }
+
+  .reward-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
     margin-bottom: 20px;
+  }
+
+  .reward-option {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.3s;
     text-align: center;
   }
-  .countdown-label {
-    font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
-    text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+
+  .reward-option:hover {
+    border-color: var(--accent);
+    background: rgba(124,58,237,0.08);
   }
-  .countdown-segments {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
+
+  .reward-option.selected {
+    border-color: var(--accent2);
+    background: rgba(6,182,212,0.1);
+    box-shadow: var(--glow2);
   }
-  .seg {
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
+
+  .reward-icon { font-size: 22px; margin-bottom: 6px; }
+  .reward-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .reward-wait { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .username-field {
+    display: none;
+    animation: fadeUp 0.3s ease;
   }
-  .seg-val {
-    font-family: 'DM Mono', monospace;
-    font-size: 26px; font-weight: 500;
+
+  .username-field.show { display: block; }
+
+  .btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 10px;
+    padding: 16px;
+    color: white;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,0.4); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  #countdown-section { display: none; }
+
+  .reward-badge {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+  }
+
+  .reward-badge-icon { font-size: 28px; }
+
+  .reward-badge-text .label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .reward-badge-text .value {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .timer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .timer-box {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 10px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+
+  .timer-box::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0);
+    transition: transform 0.5s;
+  }
+
+  .timer-box.active::before { transform: scaleX(1); }
+
+  .timer-num {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(28px, 6vw, 42px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
     line-height: 1;
-    min-width: 52px;
-    background: rgba(255,255,255,0.06);
-    border-radius: 8px;
-    padding: 8px 6px;
+    margin-bottom: 6px;
+  }
+
+  .timer-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .progress-wrap { margin-bottom: 24px; }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 1s linear;
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    background: rgba(6,182,212,0.06);
+    border: 1px solid rgba(6,182,212,0.15);
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--accent2);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 2s infinite;
+    flex-shrink: 0;
+  }
+
+  .completed-card {
     text-align: center;
-    transition: color 0.3s;
+    padding: 40px 20px;
   }
-  .seg-unit {
-    font-size: 9px; font-weight: 700; letter-spacing: 0.1em;
-    text-transform: uppercase; color: var(--muted);
-  }
-  .seg-colon {
-    font-family: 'DM Mono', monospace;
-    font-size: 22px; color: var(--muted);
-    margin-bottom: 14px;
-    animation: pulse 1s ease-in-out infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
 
-  .nitro-cd  .seg-val { color: var(--accent-nitro); }
-  .roblox-cd .seg-val { color: var(--accent-roblox); }
+  .completed-icon { font-size: 60px; margin-bottom: 16px; animation: bounceIn 0.6s ease; }
 
-  .success-back {
-    background: none; border: 1.5px solid var(--border); color: var(--muted);
-    border-radius: 10px; padding: 9px 22px; font-family: 'Syne', sans-serif;
-    font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  .completed-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 10px;
   }
-  .success-back:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+  .completed-text { color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+  .error-msg {
+    color: #f87171;
+    font-size: 13px;
+    margin-top: 8px;
+    display: none;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    animation: float linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.3; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
 </style>
 </head>
 <body>
 
-<div class="card">
+<div class="container">
+  <div class="header">
+    <div class="logo">MCFA</div>
+    <div class="title">Reward Claim</div>
+    <div class="subtitle">Select your reward to start the countdown</div>
+  </div>
 
-  <!-- ── Success overlay ── -->
-  <div class="success-overlay" id="successOverlay">
-    <div class="success-icon" id="successIcon">🎉</div>
-    <div class="success-title" id="successTitle">Reward Claimed!</div>
-    <div class="success-dm-note" id="successMsg">
-      Your reward is on its way!<br>
-      <strong>Check your DMs</strong> — we'll send it within <strong>3 days</strong>.
+  <div class="card" id="form-section">
+    <div class="card-title">▸ Claim Your Reward</div>
+
+    <div class="form-group">
+      <label>Select Reward</label>
+      <div class="reward-grid">
+        <div class="reward-option" onclick="selectReward(this, 'Nitro Monthly', 'discord')">
+          <div class="reward-icon">⚡</div>
+          <div class="reward-name">Nitro Monthly</div>
+          <div class="reward-wait">3 day wait</div>
+        </div>
+        <div class="reward-option" onclick="selectReward(this, 'Nitro Yearly', 'discord')">
+          <div class="reward-icon">🚀</div>
+          <div class="reward-name">Nitro Yearly</div>
+          <div class="reward-wait">3 day wait</div>
+        </div>
+      </div>
+      <div class="error-msg" id="reward-error">Please select a reward</div>
     </div>
 
-    <!-- countdown -->
-    <div class="countdown-box">
-      <div class="countdown-label">⏳ Time until delivery</div>
-      <div class="countdown-segments" id="cdSegments">
-        <div class="seg">
-          <div class="seg-val" id="cdDays">03</div>
-          <div class="seg-unit">Days</div>
-        </div>
-        <div class="seg-colon">:</div>
-        <div class="seg">
-          <div class="seg-val" id="cdHours">00</div>
-          <div class="seg-unit">Hours</div>
-        </div>
-        <div class="seg-colon">:</div>
-        <div class="seg">
-          <div class="seg-val" id="cdMins">00</div>
-          <div class="seg-unit">Mins</div>
-        </div>
-        <div class="seg-colon">:</div>
-        <div class="seg">
-          <div class="seg-val" id="cdSecs">00</div>
-          <div class="seg-unit">Secs</div>
-        </div>
+    <!-- Discord username -->
+    <div class="form-group username-field show" id="discord-field">
+      <label>Discord Username</label>
+      <input type="text" id="discord-input" placeholder="e.g. weamp" autocomplete="off">
+    </div>
+
+    <div class="error-msg" id="form-error">Please fill in your username</div>
+
+    <button class="btn" onclick="startClaim()">START COUNTDOWN</button>
+  </div>
+
+  <div class="card" id="countdown-section">
+    <div class="card-title">▸ Reward Status</div>
+
+    <div class="reward-badge">
+      <div class="reward-badge-icon" id="reward-icon">🎮</div>
+      <div class="reward-badge-text">
+        <div class="label">Your Reward</div>
+        <div class="value" id="reward-display">-</div>
       </div>
     </div>
 
-    <button class="success-back" onclick="resetForm()">← Claim Another</button>
-  </div>
+    <div class="timer-grid">
+      <div class="timer-box" id="box-hours">
+        <div class="timer-num" id="hours">72</div>
+        <div class="timer-label">Hours</div>
+      </div>
+      <div class="timer-box" id="box-minutes">
+        <div class="timer-num" id="minutes">00</div>
+        <div class="timer-label">Minutes</div>
+      </div>
+      <div class="timer-box" id="box-seconds">
+        <div class="timer-num" id="seconds">00</div>
+        <div class="timer-label">Seconds</div>
+      </div>
+    </div>
 
-  <!-- ── Main form ── -->
-  <div class="badge"><span></span> Rewards Available</div>
-  <h1>Claim Your<br>Free Reward</h1>
-  <p class="subtitle">Pick a reward below and enter your username to claim instantly.</p>
+    <div class="progress-wrap">
+      <div class="progress-header">
+        <span>Progress</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
 
-  <div class="reward-grid">
-    <button class="reward-btn nitro" id="btnNitro" onclick="selectReward('nitro')">
-      <span class="reward-icon">💎</span>
-      <span class="reward-label">Discord Nitro</span>
-      <span class="reward-sub">1 Month Free</span>
-    </button>
-    <button class="reward-btn roblox" id="btnRoblox" onclick="selectReward('roblox')">
-      <span class="reward-icon">🎮</span>
-      <span class="reward-label">Roblox</span>
-      <span class="reward-sub">$10 Gift Card</span>
-    </button>
-  </div>
-
-  <div class="field-wrap" id="fieldNitro">
-    <label class="field-label">Discord Username</label>
-    <div class="input-row">
-      <input type="text" id="inputNitro" class="nitro-focus" placeholder="username or user#0000" oninput="checkReady()" />
+    <div class="status-row">
+      <div class="status-dot"></div>
+      <span>Countdown active — your reward is being processed</span>
     </div>
   </div>
 
-  <div class="field-wrap" id="fieldRoblox">
-    <label class="field-label">Roblox Username</label>
-    <div class="input-row">
-      <input type="text" id="inputRoblox" class="roblox-focus" placeholder="Your Roblox username" oninput="checkReady()" />
+  <div class="card" id="completed-section" style="display:none">
+    <div class="completed-card">
+      <div class="completed-icon">🎉</div>
+      <div class="completed-title">Reward Ready!</div>
+      <div class="completed-text">
+        Your reward has been processed!<br>
+        Please check your <strong>Discord DMs</strong> — your reward has been sent.<br><br>
+        <span style="color: var(--muted); font-size: 13px;">If you haven't received it, contact staff in the server.</span>
+      </div>
     </div>
   </div>
-
-  <button class="claim-btn" id="claimBtn" onclick="submitClaim()">Select a reward to continue</button>
 </div>
 
 <script>
-  let selected = null;
+  let selectedReward = null;
+  let selectedType = null;
   let countdownInterval = null;
-  let deadline = null;
+  let endTime = null;
+  const TOTAL_SECONDS = 3 * 24 * 60 * 60;
 
-  function selectReward(type) {
-    selected = type;
-    document.getElementById('btnNitro').classList.toggle('active', type === 'nitro');
-    document.getElementById('btnRoblox').classList.toggle('active', type === 'roblox');
+  const icons = {
+    'Nitro Monthly': '⚡',
+    'Nitro Yearly': '🚀',
+  };
 
-    const nitroField  = document.getElementById('fieldNitro');
-    const robloxField = document.getElementById('fieldRoblox');
-
-    if (type === 'nitro') {
-      nitroField.classList.add('visible');
-      robloxField.classList.remove('visible');
-      setTimeout(() => document.getElementById('inputNitro').focus(), 300);
-      document.body.className = 'nitro-mode';
-    } else {
-      robloxField.classList.add('visible');
-      nitroField.classList.remove('visible');
-      setTimeout(() => document.getElementById('inputRoblox').focus(), 300);
-      document.body.className = 'roblox-mode';
-    }
-    checkReady();
+  function selectReward(el, name) {
+    document.querySelectorAll('.reward-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedReward = name;
+    document.getElementById('reward-error').style.display = 'none';
   }
 
-  function checkReady() {
-    const btn = document.getElementById('claimBtn');
-    if (!selected) return;
-    const val = selected === 'nitro'
-      ? document.getElementById('inputNitro').value.trim()
-      : document.getElementById('inputRoblox').value.trim();
+  function startClaim() {
+    if (!selectedReward) {
+      document.getElementById('reward-error').style.display = 'block';
+      return;
+    }
 
-    if (val.length >= 2) {
-      btn.classList.add('ready');
-      btn.classList.toggle('nitro-ready',  selected === 'nitro');
-      btn.classList.toggle('roblox-ready', selected === 'roblox');
-      btn.textContent = selected === 'nitro' ? '💎 Claim Nitro' : '🎮 Claim Gift Card';
-    } else {
-      btn.classList.remove('ready', 'nitro-ready', 'roblox-ready');
-      btn.textContent = selected === 'nitro' ? 'Enter your Discord username' : 'Enter your Roblox username';
+    const username = document.getElementById('discord-input').value.trim();
+
+    if (!username) {
+      document.getElementById('form-error').style.display = 'block';
+      return;
+    }
+    document.getElementById('form-error').style.display = 'none';
+
+    endTime = Date.now() + TOTAL_SECONDS * 1000;
+    localStorage.setItem('weamp_claim', JSON.stringify({
+      username, reward: selectedReward, endTime
+    }));
+
+    showCountdown(selectedReward, endTime);
+  }
+
+  function showCountdown(rewardName, end) {
+    document.getElementById('form-section').style.display = 'none';
+    document.getElementById('countdown-section').style.display = 'block';
+    document.getElementById('reward-display').textContent = rewardName;
+    document.getElementById('reward-icon').textContent = icons[rewardName] || '🎁';
+    endTime = end;
+    updateTimer();
+    countdownInterval = setInterval(updateTimer, 1000);
+  }
+
+  function updateTimer() {
+    const remaining = Math.max(0, endTime - Date.now());
+    const totalHours = Math.floor(remaining / (1000 * 60 * 60));
+    const minutes = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((remaining % (1000 * 60)) / 1000);
+
+    document.getElementById('hours').textContent = String(totalHours).padStart(2, '0');
+    document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+    document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+
+    const elapsed = TOTAL_SECONDS - Math.floor(remaining / 1000);
+    const pct = Math.min(100, Math.floor((elapsed / TOTAL_SECONDS) * 100));
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-pct').textContent = pct + '%';
+    document.getElementById('box-seconds').classList.toggle('active', seconds % 2 === 0);
+
+    if (remaining <= 0) {
+      clearInterval(countdownInterval);
+      document.getElementById('countdown-section').style.display = 'none';
+      document.getElementById('completed-section').style.display = 'block';
+      localStorage.removeItem('weamp_claim');
     }
   }
 
-  function pad(n) { return String(n).padStart(2, '0'); }
-
-  function startCountdown() {
-    // 3 days from now
-    deadline = Date.now() + 3 * 24 * 60 * 60 * 1000;
-
-    function tick() {
-      const remaining = Math.max(0, deadline - Date.now());
-      const totalSecs = Math.floor(remaining / 1000);
-      const days  = Math.floor(totalSecs / 86400);
-      const hours = Math.floor((totalSecs % 86400) / 3600);
-      const mins  = Math.floor((totalSecs % 3600) / 60);
-      const secs  = totalSecs % 60;
-
-      document.getElementById('cdDays').textContent  = pad(days);
-      document.getElementById('cdHours').textContent = pad(hours);
-      document.getElementById('cdMins').textContent  = pad(mins);
-      document.getElementById('cdSecs').textContent  = pad(secs);
-
-      if (remaining <= 0) clearInterval(countdownInterval);
+  window.addEventListener('load', () => {
+    const saved = localStorage.getItem('weamp_claim');
+    if (saved) {
+      try {
+        const data = JSON.parse(saved);
+        if (data.endTime > Date.now()) {
+          showCountdown(data.reward, data.endTime);
+        } else {
+          localStorage.removeItem('weamp_claim');
+          document.getElementById('completed-section').style.display = 'block';
+          document.getElementById('form-section').style.display = 'none';
+        }
+      } catch(e) { localStorage.removeItem('weamp_claim'); }
     }
+  });
 
-    tick();
-    countdownInterval = setInterval(tick, 1000);
-  }
-
-  function submitClaim() {
-    if (!selected) return;
-    const val = selected === 'nitro'
-      ? document.getElementById('inputNitro').value.trim()
-      : document.getElementById('inputRoblox').value.trim();
-    if (!val) return;
-
-    // Set overlay colour theme
-    const segs = document.getElementById('cdSegments');
-    segs.className = 'countdown-segments ' + (selected === 'nitro' ? 'nitro-cd' : 'roblox-cd');
-
-    if (selected === 'nitro') {
-      document.getElementById('successIcon').textContent  = '💎';
-      document.getElementById('successTitle').textContent = 'Nitro Claimed!';
-      document.getElementById('successMsg').innerHTML =
-        `Your <strong>Discord Nitro</strong> is reserved for <strong>@${val}</strong>.<br>
-         Check your <strong>Discord DMs</strong> — it'll arrive within <strong>3 days</strong>!`;
-    } else {
-      document.getElementById('successIcon').textContent  = '🎮';
-      document.getElementById('successTitle').textContent = 'Gift Card Claimed!';
-      document.getElementById('successMsg').innerHTML =
-        `Your <strong>Roblox $10 Gift Card</strong> is reserved for <strong>${val}</strong>.<br>
-         Check your <strong>DMs</strong> — it'll arrive within <strong>3 days</strong>!`;
-    }
-
-    document.getElementById('successOverlay').classList.add('show');
-    startCountdown();
-  }
-
-  function resetForm() {
-    clearInterval(countdownInterval);
-    countdownInterval = null;
-    deadline = null;
-    selected = null;
-
-    document.getElementById('successOverlay').classList.remove('show');
-    document.getElementById('btnNitro').classList.remove('active');
-    document.getElementById('btnRoblox').classList.remove('active');
-    document.getElementById('fieldNitro').classList.remove('visible');
-    document.getElementById('fieldRoblox').classList.remove('visible');
-    document.getElementById('inputNitro').value  = '';
-    document.getElementById('inputRoblox').value = '';
-
-    const btn = document.getElementById('claimBtn');
-    btn.classList.remove('ready', 'nitro-ready', 'roblox-ready');
-    btn.textContent = 'Select a reward to continue';
-    document.body.className = '';
-
-    // reset countdown display
-    ['cdDays','cdHours','cdMins','cdSecs'].forEach(id => {
-      document.getElementById(id).textContent = '00';
-    });
-    document.getElementById('cdDays').textContent = '03';
+  for (let i = 0; i < 15; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `left:${Math.random()*100}vw;width:${Math.random()*4+2}px;height:${Math.random()*4+2}px;background:${Math.random()>0.5?'#7c3aed':'#06b6d4'};animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s;`;
+    document.body.appendChild(p);
   }
 </script>
 </body>
