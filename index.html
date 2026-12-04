@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panther - Proof Generator</title>
+    <title>Panther - Discord Proof Generator</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
@@ -13,11 +13,8 @@
             --border: #27272a;
             --text: #e4e4e7;
             --muted: #888;
-            --accent: #ffffff;
+            --accent: #5865f2;
             --pink: #ff66b2;
-            --green: #4ade80;
-            --blue: #22d3ee;
-            --yellow: #facc15;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,13 +30,12 @@
 
         .container {
             width: 100%;
-            max-width: 600px;
+            max-width: 800px;
             display: flex;
             flex-direction: column;
             gap: 16px;
         }
 
-        /* Header */
         .header {
             display: flex;
             align-items: center;
@@ -50,7 +46,6 @@
         }
         .header span { color: var(--pink); }
 
-        /* Panels */
         .panel {
             background-color: var(--panel);
             border: 1px solid var(--border);
@@ -75,7 +70,6 @@
             font-weight: 700;
         }
 
-        /* Inputs */
         .input-group { margin-bottom: 16px; }
         .label-row {
             display: flex;
@@ -97,66 +91,14 @@
         }
         input[type="text"]:focus { border-color: var(--pink); }
 
-        /* Chips */
-        .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-        .chip {
-            background-color: var(--bg);
-            border: 1px solid var(--border);
-            color: var(--muted);
-            padding: 8px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-        .chip:hover { border-color: var(--pink); color: var(--text); }
-
-        /* Color Picker */
-        .color-picker { display: flex; gap: 12px; align-items: center; }
-        .color-circle {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            cursor: pointer;
-            border: 2px solid transparent;
-            transition: 0.2s;
-        }
-        .color-circle.active { border-color: white; transform: scale(1.1); }
-        
-        /* Size Slider */
-        .size-controls { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
-        .size-btn {
-            background-color: var(--bg);
-            border: 1px solid var(--border);
-            color: var(--text);
-            width: 50px;
-            height: 50px;
-            border-radius: 10px;
-            font-size: 20px;
-            cursor: pointer;
-        }
-        .size-display {
-            flex: 1;
-            background-color: var(--bg);
-            border: 1px solid var(--border);
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            font-weight: 600;
-        }
-
-        /* Canvas Preview */
         #previewCanvas {
             width: 100%;
             border-radius: 12px;
-            background-color: #000;
+            background-color: #313338;
             margin-bottom: 10px;
             display: block;
         }
 
-        /* Download Button */
         .download-btn {
             width: 100%;
             background-color: white;
@@ -183,181 +125,289 @@
         <span>✦</span> panther
     </div>
 
-    <!-- Live Preview -->
     <div class="panel" style="padding: 10px;">
-        <canvas id="previewCanvas" width="960" height="216"></canvas>
+        <!-- 960x540 is a good size for Discord screenshots -->
+        <canvas id="previewCanvas" width="960" height="540"></canvas>
         <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); padding: 0 5px;">
             <span>● Live preview</span>
-            <span>960 × 216 · PNG</span>
+            <span>960 × 540 · PNG</span>
         </div>
     </div>
 
-    <!-- Section 1: Text -->
     <div class="panel">
         <div class="panel-header">
-            <span class="num-badge">01</span> Text
+            <span class="num-badge">01</span> Configuration
         </div>
         
         <div class="input-group">
-            <div class="label-row">
-                <span>Item</span>
-                <span id="itemCount">0/45</span>
-            </div>
-            <input type="text" id="itemInput" placeholder="Discord Nitro Boost" maxlength="45" value="Discord Nitro Boost">
-            <div class="chips" style="margin-top: 10px;">
-                <div class="chip" onclick="setItem('Discord Nitro Boost')">Discord Nitro Boost</div>
-                <div class="chip" onclick="setItem('Roblox 4,500 Giftcard')">Roblox 4,500 Giftcard</div>
-                <div class="chip" onclick="setItem('Minecraft Account')">Minecraft Account</div>
-            </div>
+            <div class="label-row"><span>Gifter User ID (or leave blank for random)</span></div>
+            <input type="text" id="gifterId" placeholder="e.g. 1553624927947595776">
         </div>
 
         <div class="input-group">
-            <div class="label-row">
-                <span>Send to (username)</span>
-                <span id="userCount">0/30</span>
-            </div>
-            <input type="text" id="userInput" placeholder="Panther" maxlength="30" value="Panther">
+            <div class="label-row"><span>Receiver User ID (or leave blank for random)</span></div>
+            <input type="text" id="receiverId" placeholder="Leave blank for random user">
+        </div>
+
+        <div class="input-group">
+            <div class="label-row"><span>Message</span></div>
+            <input type="text" id="msgText" value="Congratulations you won some shit" maxlength="60">
         </div>
     </div>
 
-    <!-- Section 2: Style -->
-    <div class="panel">
-        <div class="panel-header">
-            <span class="num-badge">02</span> Style
-        </div>
-
-        <div class="label-row">
-            <span>Item colour</span>
-            <span id="colorName">Pastel Pink</span>
-        </div>
-        <div class="color-picker">
-            <div class="color-circle" style="background: #facc15;" onclick="setColor('#facc15', 'Yellow')"></div>
-            <div class="color-circle" style="background: #4ade80;" onclick="setColor('#4ade80', 'Green')"></div>
-            <div class="color-circle" style="background: #ffffff;" onclick="setColor('#ffffff', 'White')"></div>
-            <div class="color-circle" style="background: #22d3ee;" onclick="setColor('#22d3ee', 'Blue')"></div>
-            <div class="color-circle active" style="background: #ff66b2;" onclick="setColor('#ff66b2', 'Pastel Pink')"></div>
-        </div>
-
-        <div class="label-row" style="margin-top: 20px;">
-            <span>Text size</span>
-        </div>
-        <div class="size-controls">
-            <button class="size-btn" onclick="changeSize(-10)">-</button>
-            <div class="size-display" id="sizeDisplay">100%</div>
-            <button class="size-btn" onclick="changeSize(10)">+</button>
-        </div>
-    </div>
-
-    <!-- Download Button -->
     <button class="download-btn" onclick="downloadImage()">
         ⬇️ Download image
     </button>
 </div>
 
 <script>
-    // State
-    let state = {
-        item: 'Discord Nitro Boost',
-        user: 'Panther',
-        color: '#ff66b2',
-        size: 100
-    };
+    // Default data
+    let gifter = { name: 'Wumpus', pfp: 'https://cdn.discordapp.com/embed/avatars/0.png' };
+    let receiver = { name: 'Zen is my Discharge', pfp: 'https://api.dicebear.com/7.x/adventurer/png?seed=Zen' };
+    let messageText = "Congratulations you won some shit";
 
     const canvas = document.getElementById('previewCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Inputs
-    const itemInput = document.getElementById('itemInput');
-    const userInput = document.getElementById('userInput');
-    const itemCount = document.getElementById('itemCount');
-    const userCount = document.getElementById('userCount');
-    const sizeDisplay = document.getElementById('sizeDisplay');
-    const colorName = document.getElementById('colorName');
-
-    // Event Listeners
-    itemInput.addEventListener('input', (e) => {
-        state.item = e.target.value;
-        itemCount.innerText = `${state.item.length}/45`;
-        draw();
-    });
-
-    userInput.addEventListener('input', (e) => {
-        state.user = e.target.value;
-        userCount.innerText = `${state.user.length}/30`;
-        draw();
-    });
-
-    // Functions
-    function setItem(val) {
-        itemInput.value = val;
-        state.item = val;
-        itemCount.innerText = `${val.length}/45`;
-        draw();
+    // Helper to load images asynchronously
+    function loadImage(src) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'Anonymous'; // Needed for canvas
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null); // If image fails, resolve null
+            img.src = src;
+        });
     }
 
-    function setColor(hex, name) {
-        state.color = hex;
-        colorName.innerText = name;
-        document.querySelectorAll('.color-circle').forEach(c => c.classList.remove('active'));
-        event.target.classList.add('active');
-        draw();
+    // Round Rectangle Helper
+    function roundRect(ctx, x, y, width, height, radius) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
     }
 
-    function changeSize(amount) {
-        state.size += amount;
-        if (state.size < 50) state.size = 50;
-        if (state.size > 200) state.size = 200;
-        sizeDisplay.innerText = `${state.size}%`;
-        draw();
-    }
-
-    // The Magic Canvas Drawing Function
-    function draw() {
-        // Draw Discord Dark Background
-        ctx.fillStyle = '#313338'; // Discord background color
+    // Draw the entire canvas
+    async function draw() {
+        // 1. Draw Background (Discord Dark Theme)
+        ctx.fillStyle = '#313338';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Draw Text
-        const baseFontSize = 28;
-        const fontSize = baseFontSize * (state.size / 100);
-        ctx.font = `700 ${fontSize}px "Inter", sans-serif`;
+        // 2. Draw Date Divider
+        const dateStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        ctx.fillStyle = '#949ba4';
+        ctx.font = '600 12px "Inter", sans-serif';
         ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        const mainText = `Sending gift <${state.item}> to ${state.user}...`;
-        const subText = `Gift sent successfully!`;
-
-        const centerX = canvas.width / 2;
-        const centerY = canvas.height / 2;
-
-        // Draw Main Text (with black stroke and shadow)
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = '#000000';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-        ctx.shadowBlur = 4;
-        ctx.shadowOffsetX = 2;
-        ctx.shadowOffsetY = 2;
-
-        // Draw Stroke
-        ctx.strokeText(mainText, centerX, centerY - 25);
-
-        // Draw Fill
-        ctx.fillStyle = state.color;
-        ctx.fillText(mainText, centerX, centerY - 25);
-
-        // Draw Sub Text (Green)
-        ctx.font = `600 ${fontSize * 0.8}px "Inter", sans-serif`;
+        ctx.fillText(dateStr, canvas.width / 2, 40);
         
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 5;
-        ctx.strokeText(subText, centerX, centerY + 25);
+        // Divider Lines
+        ctx.strokeStyle = '#3f4147';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(200, 35);
+        ctx.lineTo(320, 35);
+        ctx.moveTo(640, 35);
+        ctx.lineTo(760, 35);
+        ctx.stroke();
 
-        ctx.fillStyle = '#4ade80'; // Green
-        ctx.fillText(subText, centerX, centerY + 25);
+        // 3. Load Images
+        const gifterAvatarImg = await loadImage(gifter.pfp);
+        const receiverAvatarImg = await loadImage(receiver.pfp);
+        const giftImg = await loadImage('https://cdn.discordapp.com/attachments/1396821875723604032/1397829629963665428/SELECT-YOUR-REWARD.png'); // The gift image
 
-        // Reset shadow
-        ctx.shadowColor = 'transparent';
+        // 4. Draw Gifter Message
+        const startX = 60;
+        let y = 70;
+
+        // Draw Avatar
+        if (gifterAvatarImg) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(startX + 20, y + 20, 20, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(gifterAvatarImg, startX, y, 40, 40);
+            ctx.restore();
+        }
+
+        // Draw Name and Date
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f2f3f5';
+        ctx.font = '600 16px "Inter", sans-serif';
+        ctx.fillText(gifter.name, startX + 56, y + 16);
+
+        // Time
+        const timeStr = 'Today at ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        ctx.fillStyle = '#949ba4';
+        ctx.font = '400 12px "Inter", sans-serif';
+        ctx.fillText(timeStr, startX + 60 + ctx.measureText(gifter.name).width, y + 16);
+
+        // Draw Text Message
+        ctx.fillStyle = '#dbdee1';
+        ctx.font = '400 16px "Inter", sans-serif';
+        ctx.fillText(messageText, startX + 56, y + 40);
+        
+        // 5. Draw The Embed (Gift Card)
+        y += 60; // Move down for embed
+        const embedX = startX + 56;
+        const embedW = 480;
+        const embedH = 220;
+
+        // Embed Background
+        ctx.fillStyle = '#2b2d31';
+        roundRect(ctx, embedX, y, embedW, embedH, 4);
+        ctx.fill();
+
+        // Embed Color Bar (Left)
+        ctx.fillStyle = '#5865f2';
+        roundRect(ctx, embedX, y, 4, embedH, 4);
+        ctx.fill();
+
+        // Embed Title
+        ctx.fillStyle = '#f2f3f5';
+        ctx.font = '600 16px "Inter", sans-serif';
+        ctx.fillText('You gifted a subscription!', embedX + 16, y + 28);
+
+        // Embed Description
+        ctx.fillStyle = '#dbdee1';
+        ctx.font = '400 14px "Inter", sans-serif';
+        ctx.fillText('If you want to claim this gift for yourself, go right', embedX + 16, y + 54);
+        ctx.fillText("ahead. We won't judge :)", embedX + 16, y + 74);
+
+        // Button
+        ctx.fillStyle = '#4e5058';
+        roundRect(ctx, embedX + 16, y + 160, 100, 32, 3);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '500 14px "Inter", sans-serif';
+        ctx.fillText('Open Gift', embedX + 32, y + 181);
+
+        // Footer Expire text
+        ctx.fillStyle = '#949ba4';
+        ctx.font = '400 12px "Inter", sans-serif';
+        ctx.fillText('Expires in 42 hours', embedX + 130, y + 181);
+
+        // Gift Image inside embed
+        if (giftImg) {
+            // Draw image on the right side of the embed
+            ctx.save();
+            roundRect(ctx, embedX + 260, y + 16, 200, 120, 4);
+            ctx.clip();
+            ctx.drawImage(giftImg, embedX + 260, y + 16, 200, 120);
+            ctx.restore();
+        }
+
+        // 6. Draw Receiver Message
+        y += embedH + 30; // Move below embed
+        if (receiverAvatarImg) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(startX + 20, y + 20, 20, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.drawImage(receiverAvatarImg, startX, y, 40, 40);
+            ctx.restore();
+        }
+
+        // Receiver Name
+        ctx.fillStyle = '#f2f3f5';
+        ctx.font = '600 16px "Inter", sans-serif';
+        ctx.fillText(receiver.name, startX + 56, y + 16);
+
+        // Receiver Time
+        ctx.fillStyle = '#949ba4';
+        ctx.font = '400 12px "Inter", sans-serif';
+        ctx.fillText(timeStr, startX + 60 + ctx.measureText(receiver.name).width, y + 16);
+
+        // Receiver Message
+        ctx.fillStyle = '#dbdee1';
+        ctx.font = '400 16px "Inter", sans-serif';
+        ctx.fillText('Mog me bro', startX + 56, y + 40);
+
+        // 7. Draw Message Input Box at bottom
+        const inputY = canvas.height - 60;
+        ctx.fillStyle = '#383a40';
+        roundRect(ctx, 40, inputY, canvas.width - 80, 44, 8);
+        ctx.fill();
+
+        // Placeholder text in input
+        ctx.fillStyle = '#949ba4';
+        ctx.font = '400 16px "Inter", sans-serif';
+        ctx.fillText(`Message @${receiver.name}`, 80, inputY + 27);
+
+        // Plus Icon
+        ctx.strokeStyle = '#b5bac1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(58, inputY + 22);
+        ctx.lineTo(58, inputY + 22); // Simplified plus
+        ctx.arc(58, inputY + 22, 8, 0, Math.PI * 2);
+        ctx.stroke();
     }
+
+    // Generate Random User
+    function getRandomUser() {
+        const names = ["xX_Destroyer_Xx", "NitroGifter", "Zen", "Wumpus", "Snoopy", "Alex", "Luna", "Shadow", "Blaze"];
+        const randomName = names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 99);
+        const randomPfp = `https://api.dicebear.com/7.x/adventurer/png?seed=${randomName}`;
+        return { name: randomName, pfp: randomPfp };
+    }
+
+    // Fetch User from Lanyard API
+    async function fetchUser(id) {
+        if (!id || isNaN(id)) return null;
+        try {
+            const res = await fetch(`https://api.lanyard.rest/v1/users/${id}`);
+            const data = await res.json();
+            if (data.success) {
+                const u = data.data.discord_user;
+                let pfp = 'https://cdn.discordapp.com/embed/avatars/0.png';
+                if (u.avatar) {
+                    pfp = `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith('a_') ? 'gif' : 'png'}`;
+                }
+                return { name: u.global_name || u.username, pfp: pfp };
+            }
+        } catch(e) { return null; }
+        return null;
+    }
+
+    // Update Logic
+    async function update() {
+        const gifterId = document.getElementById('gifterId').value.trim();
+        const receiverId = document.getElementById('receiverId').value.trim();
+        const msg = document.getElementById('msgText').value;
+        
+        if (msg) messageText = msg;
+
+        // Handle Gifter
+        if (gifterId) {
+            const f = await fetchUser(gifterId);
+            if (f) gifter = f;
+        } else {
+            gifter = { name: 'Wumpus', pfp: 'https://cdn.discordapp.com/embed/avatars/0.png' };
+        }
+
+        // Handle Receiver
+        if (receiverId) {
+            const f = await fetchUser(receiverId);
+            if (f) receiver = f;
+        } else {
+            receiver = getRandomUser();
+        }
+
+        draw();
+    }
+
+    // Add listeners
+    document.getElementById('gifterId').addEventListener('input', update);
+    document.getElementById('receiverId').addEventListener('input', update);
+    document.getElementById('msgText').addEventListener('input', update);
 
     function downloadImage() {
         const link = document.createElement('a');
@@ -367,7 +417,7 @@
     }
 
     // Initialize
-    draw();
+    update();
 </script>
 
 </body>
