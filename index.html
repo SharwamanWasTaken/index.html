@@ -13,7 +13,6 @@
             --border: #27272a;
             --text: #e4e4e7;
             --muted: #888;
-            --accent: #5865f2;
             --pink: #ff66b2;
         }
 
@@ -115,7 +114,6 @@
             gap: 8px;
             margin-top: 10px;
         }
-        .download-btn:hover { background-color: #e4e4e7; }
     </style>
 </head>
 <body>
@@ -126,12 +124,7 @@
     </div>
 
     <div class="panel" style="padding: 10px;">
-        <!-- 960x540 is a good size for Discord screenshots -->
         <canvas id="previewCanvas" width="960" height="540"></canvas>
-        <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); padding: 0 5px;">
-            <span>● Live preview</span>
-            <span>960 × 540 · PNG</span>
-        </div>
     </div>
 
     <div class="panel">
@@ -140,12 +133,12 @@
         </div>
         
         <div class="input-group">
-            <div class="label-row"><span>Gifter User ID (or leave blank for random)</span></div>
+            <div class="label-row"><span>Gifter User ID (Blank = Wumpus)</span></div>
             <input type="text" id="gifterId" placeholder="e.g. 1553624927947595776">
         </div>
 
         <div class="input-group">
-            <div class="label-row"><span>Receiver User ID (or leave blank for random)</span></div>
+            <div class="label-row"><span>Receiver User ID (Blank = Random)</span></div>
             <input type="text" id="receiverId" placeholder="Leave blank for random user">
         </div>
 
@@ -161,7 +154,7 @@
 </div>
 
 <script>
-    // Default data
+    // Config
     let gifter = { name: 'Wumpus', pfp: 'https://cdn.discordapp.com/embed/avatars/0.png' };
     let receiver = { name: 'Zen is my Discharge', pfp: 'https://api.dicebear.com/7.x/adventurer/png?seed=Zen' };
     let messageText = "Congratulations you won some shit";
@@ -169,18 +162,17 @@
     const canvas = document.getElementById('previewCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Helper to load images asynchronously
+    // Helpers
     function loadImage(src) {
-        return new Promise((resolve, reject) => {
+        return new Promise((resolve) => {
             const img = new Image();
-            img.crossOrigin = 'Anonymous'; // Needed for canvas
+            img.crossOrigin = 'Anonymous';
             img.onload = () => resolve(img);
-            img.onerror = () => resolve(null); // If image fails, resolve null
+            img.onerror = () => resolve(null);
             img.src = src;
         });
     }
 
-    // Round Rectangle Helper
     function roundRect(ctx, x, y, width, height, radius) {
         ctx.beginPath();
         ctx.moveTo(x + radius, y);
@@ -195,108 +187,128 @@
         ctx.closePath();
     }
 
-    // Draw the entire canvas
+    // Fetching users via DiscordLookup (works without requiring user to be tracked)
+    async function fetchUser(id) {
+        if (!id || isNaN(id)) return null;
+        try {
+            const res = await fetch(`https://discordlookup.mesavirep.xyz/v1/user/${id}`);
+            const data = await res.json();
+            if (data && data.username) {
+                return {
+                    name: data.global_name || data.username,
+                    pfp: data.avatar?.link || 'https://cdn.discordapp.com/embed/avatars/0.png'
+                };
+            }
+        } catch(e) { console.log(e); }
+        return null;
+    }
+
+    function getRandomUser() {
+        const names = ["xX_Destroyer_Xx", "NitroGifter", "Zen", "Wumpus", "Snoopy", "Alex", "Luna", "Shadow"];
+        const randomName = names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 99);
+        const randomPfp = `https://api.dicebear.com/7.x/adventurer/png?seed=${randomName}`;
+        return { name: randomName, pfp: randomPfp };
+    }
+
+    // Main drawing function
     async function draw() {
-        // 1. Draw Background (Discord Dark Theme)
+        // 1. Base Background
         ctx.fillStyle = '#313338';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // 2. Draw Date Divider
+        // 2. Date Divider
         const dateStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
         ctx.fillStyle = '#949ba4';
-        ctx.font = '600 12px "Inter", sans-serif';
+        ctx.font = '600 12px "Inter"';
         ctx.textAlign = 'center';
-        ctx.fillText(dateStr, canvas.width / 2, 40);
-        
-        // Divider Lines
+        ctx.fillText(dateStr, canvas.width / 2, 30);
         ctx.strokeStyle = '#3f4147';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(200, 35);
-        ctx.lineTo(320, 35);
-        ctx.moveTo(640, 35);
-        ctx.lineTo(760, 35);
+        ctx.moveTo(200, 25);
+        ctx.lineTo(330, 25);
+        ctx.moveTo(630, 25);
+        ctx.lineTo(760, 25);
         ctx.stroke();
 
-        // 3. Load Images
-        const gifterAvatarImg = await loadImage(gifter.pfp);
-        const receiverAvatarImg = await loadImage(receiver.pfp);
-        const giftImg = await loadImage('https://cdn.discordapp.com/attachments/1396821875723604032/1397829629963665428/SELECT-YOUR-REWARD.png'); // The gift image
+        // 3. Load assets
+        const gifterPfp = await loadImage(gifter.pfp);
+        const receiverPfp = await loadImage(receiver.pfp);
+        const giftImg = await loadImage('https://cdn.discordapp.com/attachments/1396821875723604032/1397829629963665428/SELECT-YOUR-REWARD.png');
 
-        // 4. Draw Gifter Message
+        const timeStr = 'Today at ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
         const startX = 60;
-        let y = 70;
+        let y = 60;
 
-        // Draw Avatar
-        if (gifterAvatarImg) {
+        // ================= GIFTER MESSAGE =================
+        if (gifterPfp) {
             ctx.save();
             ctx.beginPath();
             ctx.arc(startX + 20, y + 20, 20, 0, Math.PI * 2);
             ctx.clip();
-            ctx.drawImage(gifterAvatarImg, startX, y, 40, 40);
+            ctx.drawImage(gifterPfp, startX, y, 40, 40);
             ctx.restore();
+        } else {
+            // Fallback avatar if image fails
+            ctx.fillStyle = '#5865f2';
+            ctx.beginPath();
+            ctx.arc(startX + 20, y + 20, 20, 0, Math.PI * 2);
+            ctx.fill();
         }
 
-        // Draw Name and Date
         ctx.textAlign = 'left';
         ctx.fillStyle = '#f2f3f5';
-        ctx.font = '600 16px "Inter", sans-serif';
+        ctx.font = '600 16px "Inter"';
         ctx.fillText(gifter.name, startX + 56, y + 16);
 
-        // Time
-        const timeStr = 'Today at ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
         ctx.fillStyle = '#949ba4';
-        ctx.font = '400 12px "Inter", sans-serif';
-        ctx.fillText(timeStr, startX + 60 + ctx.measureText(gifter.name).width, y + 16);
+        ctx.font = '400 12px "Inter"';
+        ctx.fillText(timeStr, startX + 62 + ctx.measureText(gifter.name).width, y + 16);
 
-        // Draw Text Message
         ctx.fillStyle = '#dbdee1';
-        ctx.font = '400 16px "Inter", sans-serif';
-        ctx.fillText(messageText, startX + 56, y + 40);
-        
-        // 5. Draw The Embed (Gift Card)
-        y += 60; // Move down for embed
+        ctx.font = '400 16px "Inter"';
+        ctx.fillText(messageText, startX + 56, y + 38);
+
+        // ================= EMBED =================
+        y += 60;
         const embedX = startX + 56;
         const embedW = 480;
-        const embedH = 220;
+        const embedH = 240;
 
-        // Embed Background
         ctx.fillStyle = '#2b2d31';
         roundRect(ctx, embedX, y, embedW, embedH, 4);
         ctx.fill();
 
-        // Embed Color Bar (Left)
+        // Left color bar
         ctx.fillStyle = '#5865f2';
         roundRect(ctx, embedX, y, 4, embedH, 4);
         ctx.fill();
 
-        // Embed Title
+        // Title
         ctx.fillStyle = '#f2f3f5';
-        ctx.font = '600 16px "Inter", sans-serif';
-        ctx.fillText('You gifted a subscription!', embedX + 16, y + 28);
+        ctx.font = '600 16px "Inter"';
+        ctx.fillText('You gifted a subscription!', embedX + 16, y + 30);
 
-        // Embed Description
+        // Description
         ctx.fillStyle = '#dbdee1';
-        ctx.font = '400 14px "Inter", sans-serif';
-        ctx.fillText('If you want to claim this gift for yourself, go right', embedX + 16, y + 54);
-        ctx.fillText("ahead. We won't judge :)", embedX + 16, y + 74);
+        ctx.font = '400 14px "Inter"';
+        ctx.fillText('If you want to claim this gift for yourself, go right', embedX + 16, y + 55);
+        ctx.fillText("ahead. We won't judge :)", embedX + 16, y + 75);
 
         // Button
         ctx.fillStyle = '#4e5058';
-        roundRect(ctx, embedX + 16, y + 160, 100, 32, 3);
+        roundRect(ctx, embedX + 16, y + 180, 100, 32, 3);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.font = '500 14px "Inter", sans-serif';
-        ctx.fillText('Open Gift', embedX + 32, y + 181);
+        ctx.font = '500 14px "Inter"';
+        ctx.fillText('Open Gift', embedX + 32, y + 201);
 
-        // Footer Expire text
         ctx.fillStyle = '#949ba4';
-        ctx.font = '400 12px "Inter", sans-serif';
-        ctx.fillText('Expires in 42 hours', embedX + 130, y + 181);
+        ctx.font = '400 12px "Inter"';
+        ctx.fillText('Expires in 42 hours', embedX + 130, y + 201);
 
-        // Gift Image inside embed
+        // Gift Image on Right side of embed
         if (giftImg) {
-            // Draw image on the right side of the embed
             ctx.save();
             roundRect(ctx, embedX + 260, y + 16, 200, 120, 4);
             ctx.clip();
@@ -304,77 +316,49 @@
             ctx.restore();
         }
 
-        // 6. Draw Receiver Message
-        y += embedH + 30; // Move below embed
-        if (receiverAvatarImg) {
+        // ================= RECEIVER MESSAGE =================
+        y += embedH + 30; 
+        if (receiverPfp) {
             ctx.save();
             ctx.beginPath();
             ctx.arc(startX + 20, y + 20, 20, 0, Math.PI * 2);
             ctx.clip();
-            ctx.drawImage(receiverAvatarImg, startX, y, 40, 40);
+            ctx.drawImage(receiverPfp, startX, y, 40, 40);
             ctx.restore();
+        } else {
+            ctx.fillStyle = '#5865f2';
+            ctx.beginPath();
+            ctx.arc(startX + 20, y + 20, 20, 0, Math.PI * 2);
+            ctx.fill();
         }
 
-        // Receiver Name
         ctx.fillStyle = '#f2f3f5';
-        ctx.font = '600 16px "Inter", sans-serif';
+        ctx.font = '600 16px "Inter"';
         ctx.fillText(receiver.name, startX + 56, y + 16);
 
-        // Receiver Time
         ctx.fillStyle = '#949ba4';
-        ctx.font = '400 12px "Inter", sans-serif';
-        ctx.fillText(timeStr, startX + 60 + ctx.measureText(receiver.name).width, y + 16);
+        ctx.font = '400 12px "Inter"';
+        ctx.fillText(timeStr, startX + 62 + ctx.measureText(receiver.name).width, y + 16);
 
-        // Receiver Message
         ctx.fillStyle = '#dbdee1';
-        ctx.font = '400 16px "Inter", sans-serif';
-        ctx.fillText('Mog me bro', startX + 56, y + 40);
+        ctx.font = '400 16px "Inter"';
+        ctx.fillText('Mog me bro', startX + 56, y + 38);
 
-        // 7. Draw Message Input Box at bottom
+        // ================= INPUT BOX =================
         const inputY = canvas.height - 60;
         ctx.fillStyle = '#383a40';
         roundRect(ctx, 40, inputY, canvas.width - 80, 44, 8);
         ctx.fill();
 
-        // Placeholder text in input
         ctx.fillStyle = '#949ba4';
-        ctx.font = '400 16px "Inter", sans-serif';
+        ctx.font = '400 16px "Inter"';
         ctx.fillText(`Message @${receiver.name}`, 80, inputY + 27);
 
-        // Plus Icon
         ctx.strokeStyle = '#b5bac1';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(58, inputY + 22);
-        ctx.lineTo(58, inputY + 22); // Simplified plus
         ctx.arc(58, inputY + 22, 8, 0, Math.PI * 2);
         ctx.stroke();
-    }
-
-    // Generate Random User
-    function getRandomUser() {
-        const names = ["xX_Destroyer_Xx", "NitroGifter", "Zen", "Wumpus", "Snoopy", "Alex", "Luna", "Shadow", "Blaze"];
-        const randomName = names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 99);
-        const randomPfp = `https://api.dicebear.com/7.x/adventurer/png?seed=${randomName}`;
-        return { name: randomName, pfp: randomPfp };
-    }
-
-    // Fetch User from Lanyard API
-    async function fetchUser(id) {
-        if (!id || isNaN(id)) return null;
-        try {
-            const res = await fetch(`https://api.lanyard.rest/v1/users/${id}`);
-            const data = await res.json();
-            if (data.success) {
-                const u = data.data.discord_user;
-                let pfp = 'https://cdn.discordapp.com/embed/avatars/0.png';
-                if (u.avatar) {
-                    pfp = `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith('a_') ? 'gif' : 'png'}`;
-                }
-                return { name: u.global_name || u.username, pfp: pfp };
-            }
-        } catch(e) { return null; }
-        return null;
     }
 
     // Update Logic
@@ -385,7 +369,7 @@
         
         if (msg) messageText = msg;
 
-        // Handle Gifter
+        // Gifter
         if (gifterId) {
             const f = await fetchUser(gifterId);
             if (f) gifter = f;
@@ -393,7 +377,7 @@
             gifter = { name: 'Wumpus', pfp: 'https://cdn.discordapp.com/embed/avatars/0.png' };
         }
 
-        // Handle Receiver
+        // Receiver
         if (receiverId) {
             const f = await fetchUser(receiverId);
             if (f) receiver = f;
@@ -404,19 +388,17 @@
         draw();
     }
 
-    // Add listeners
     document.getElementById('gifterId').addEventListener('input', update);
     document.getElementById('receiverId').addEventListener('input', update);
     document.getElementById('msgText').addEventListener('input', update);
 
     function downloadImage() {
         const link = document.createElement('a');
-        link.download = 'panther-proof.png';
+        link.download = 'discord-proof.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
     }
 
-    // Initialize
     update();
 </script>
 
