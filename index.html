@@ -3,25 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panther Discord Proof Generator</title>
+    <title>Panther Discord Chat Generator</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=gg+sans:wght@400;500;600;700&display=swap');
 
         /* ====== VARIABLES ====== */
         :root {
-            --bg-dark: #313338;
-            --bg-sidebar: #2b2d31;
-            --bg-server-list: #1e1f22;
-            --bg-embed: #2b2d31;
-            --bg-input: #383a40;
-            --bg-hover: #35373c;
+            --bg-dark: #000000; /* Pure Black background */
+            --bg-sidebar: #111111;
+            --bg-server-list: #080808;
+            --bg-embed: #1a1a1a;
+            --bg-input: #222222;
+            --bg-hover: #2a2a2a;
             --text-normal: #dbdee1;
             --text-muted: #949ba4;
-            --header-primary: #f2f3f5;
+            --header-primary: #ffffff;
             --blurple: #5865f2;
             --green: #23a559;
-            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --red-new: #da373c;
         }
 
         /* ====== GLOBAL RESET ====== */
@@ -34,7 +35,7 @@
         }
 
         body {
-            background-color: #111214;
+            background-color: #050505;
             color: var(--text-normal);
             display: flex;
             justify-content: center;
@@ -59,23 +60,25 @@
             background-color: var(--bg-sidebar);
             padding: 28px;
             border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.8);
             flex-shrink: 0;
             border: 1px solid var(--border-subtle);
+            max-height: 90vh;
+            overflow-y: auto;
         }
+
+        .settings-panel::-webkit-scrollbar { width: 6px; }
+        .settings-panel::-webkit-scrollbar-thumb { background-color: var(--bg-hover); border-radius: 3px; }
 
         .settings-panel h2 {
             color: var(--header-primary);
             font-size: 22px;
             margin-bottom: 28px;
             font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
         }
 
         .input-group {
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
         .input-group label {
@@ -93,16 +96,25 @@
             background-color: var(--bg-server-list);
             border: 2px solid transparent;
             color: var(--text-normal);
-            padding: 14px;
+            padding: 12px;
             border-radius: 8px;
-            font-size: 15px;
+            font-size: 14px;
             outline: none;
-            transition: border-color 0.2s, background-color 0.2s;
+            transition: border-color 0.2s;
         }
 
         .input-group input:focus {
             border-color: var(--blurple);
-            background-color: #121316;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .chat-input-row input {
+            flex: 1;
         }
 
         .download-btn {
@@ -116,7 +128,7 @@
             font-weight: 700;
             cursor: pointer;
             margin-top: 15px;
-            transition: background-color 0.2s, transform 0.1s;
+            transition: background-color 0.2s;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -125,10 +137,6 @@
 
         .download-btn:hover {
             background-color: #1e8f4b;
-        }
-
-        .download-btn:active {
-            transform: scale(0.98);
         }
 
         .status-text {
@@ -146,7 +154,7 @@
             background-color: var(--bg-dark);
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.8);
             position: relative;
             border: 1px solid var(--border-subtle);
         }
@@ -178,11 +186,6 @@
             transition: border-radius 0.2s, background-color 0.2s;
             position: relative;
             overflow: hidden;
-        }
-
-        .server-icon:hover {
-            border-radius: 16px;
-            background-color: var(--blurple);
         }
 
         .server-icon.active {
@@ -232,14 +235,9 @@
             padding: 0 16px;
             font-weight: 600;
             color: var(--header-primary);
-            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.4);
             font-size: 15px;
-            cursor: pointer;
             border-bottom: 1px solid var(--border-subtle);
-        }
-
-        .sidebar-header:hover {
-            background-color: var(--bg-hover);
         }
 
         .channel-category {
@@ -248,9 +246,6 @@
             font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
         }
 
         .channel-item {
@@ -266,11 +261,6 @@
             cursor: pointer;
         }
 
-        .channel-item:hover {
-            background-color: var(--bg-hover);
-            color: var(--text-normal);
-        }
-
         .channel-item.active {
             background-color: var(--bg-hover);
             color: var(--header-primary);
@@ -284,7 +274,7 @@
 
         .user-profile-panel {
             height: 52px;
-            background-color: #232428;
+            background-color: #050505;
             margin-top: auto;
             display: flex;
             align-items: center;
@@ -307,7 +297,6 @@
         }
 
         .user-name-small { font-size: 14px; font-weight: 600; color: var(--header-primary); }
-        .user-tag-small { font-size: 12px; color: var(--text-muted); }
 
         /* --- Chat Main --- */
         .chat-main {
@@ -322,8 +311,7 @@
             display: flex;
             align-items: center;
             padding: 0 16px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
-            z-index: 10;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.4);
             border-bottom: 1px solid var(--border-subtle);
         }
 
@@ -347,14 +335,41 @@
             flex-direction: column;
         }
 
-        .chat-messages::-webkit-scrollbar { width: 8px; }
-        .chat-messages::-webkit-scrollbar-track { background: transparent; }
-        .chat-messages::-webkit-scrollbar-thumb { background-color: var(--bg-server-list); border-radius: 4px; }
+        /* New Messages Divider */
+        .new-messages-divider {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            position: relative;
+        }
+
+        .new-messages-divider::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background-color: var(--red-new);
+            z-index: 1;
+        }
+
+        .new-messages-text {
+            background-color: var(--red-new);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            text-transform: uppercase;
+        }
 
         .date-divider {
             display: flex;
             align-items: center;
-            margin: 20px 0;
+            margin: 10px 0 20px 0;
         }
 
         .date-divider .line {
@@ -374,8 +389,7 @@
         .message-group {
             display: flex;
             gap: 16px;
-            margin-bottom: 20px;
-            padding: 2px 0;
+            margin-bottom: 16px;
         }
 
         .message-avatar {
@@ -409,21 +423,6 @@
             color: var(--header-primary);
             font-weight: 500;
             font-size: 16px;
-            cursor: pointer;
-        }
-
-        .message-author:hover { text-decoration: underline; }
-
-        .message-bot-tag {
-            background-color: var(--blurple);
-            color: white;
-            font-size: 10px;
-            padding: 1px 4px;
-            border-radius: 3px;
-            font-weight: 600;
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
         }
 
         .message-time {
@@ -437,7 +436,6 @@
             font-size: 16px;
             line-height: 1.375;
             word-wrap: break-word;
-            white-space: pre-wrap;
         }
 
         /* --- Embed --- */
@@ -454,13 +452,11 @@
             grid-template-columns: 1fr auto;
             padding: 16px;
             gap: 16px;
-            position: relative;
         }
 
         .embed-body {
             display: flex;
             flex-direction: column;
-            min-width: 0;
         }
 
         .embed-title {
@@ -492,40 +488,29 @@
             padding: 8px 16px;
             border-radius: 3px;
             border: none;
-            cursor: pointer;
-            transition: background-color 0.2s;
         }
-
-        .embed-button:hover { background-color: #5d6069; }
 
         .embed-timestamp {
             color: var(--text-muted);
             font-size: 12px;
         }
 
-        /* Custom CSS Gift Image */
         .embed-thumbnail-container {
             width: 160px;
             height: 120px;
             border-radius: 4px;
             overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
             background: linear-gradient(135deg, #5865f2 0%, #4752c4 100%);
-            position: relative;
         }
 
         .gift-svg {
             width: 100%;
             height: 100%;
-            object-fit: cover;
         }
 
-        /* --- Input Box --- */
+        /* --- Input Area --- */
         .chat-input-area {
             padding: 0 16px 24px 16px;
-            flex-shrink: 0;
         }
 
         .chat-input-container {
@@ -545,11 +530,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            cursor: pointer;
-            transition: background-color 0.2s;
         }
-
-        .input-upload-btn:hover { background-color: #dbdee1; }
 
         .input-upload-btn svg {
             fill: #383a40;
@@ -561,10 +542,8 @@
             flex: 1;
             color: var(--text-muted);
             font-size: 16px;
-            outline: none;
         }
 
-        /* Responsive */
         @media (max-width: 1100px) {
             .app-wrapper { flex-direction: column; align-items: center; }
             .settings-panel { width: 100%; max-width: 600px; }
@@ -592,12 +571,32 @@
             </div>
 
             <div class="input-group">
-                <label>Message</label>
-                <input type="text" id="msgText" value="Congratulations you won some shit">
+                <label>Gifter Message 1</label>
+                <input type="text" id="gifterMsg1" value="Congratulations you won some shit">
+            </div>
+
+            <div class="input-group">
+                <label>Receiver Reply 1</label>
+                <input type="text" id="receiverMsg1" value="Mog me bro">
+            </div>
+
+            <div class="input-group">
+                <label>Gifter Message 2 (Optional)</label>
+                <input type="text" id="gifterMsg2" placeholder="...">
+            </div>
+
+            <div class="input-group">
+                <label>Receiver Reply 2 (Optional)</label>
+                <input type="text" id="receiverMsg2" placeholder="...">
+            </div>
+
+            <div class="input-group">
+                <label>New Message Input (Bottom)</label>
+                <input type="text" id="bottomInput" placeholder="Type a message...">
             </div>
 
             <button class="download-btn" onclick="downloadImage()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 Download Image
             </button>
             <div class="status-text" id="statusText">Ready to generate.</div>
@@ -611,26 +610,20 @@
                 <div class="server-icon active">
                     <img src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Server">
                 </div>
-                <div class="server-divider"></div>
-                <div class="server-icon">S</div>
-                <div class="server-icon">M</div>
             </div>
 
             <!-- Channel Sidebar -->
             <div class="channel-sidebar">
-                <div class="sidebar-header">My Server</div>
-                <div class="channel-category">Text Channels</div>
+                <div class="sidebar-header">Direct Messages</div>
+                <div class="channel-category">Direct Messages</div>
                 <div class="channel-item active">
-                    <span class="channel-hash">#</span> general
-                </div>
-                <div class="channel-item">
-                    <span class="channel-hash">#</span> memes
+                    <span class="user-avatar-small" id="sidebarReceiverAvatar" style="background-image: url('https://api.dicebear.com/7.x/adventurer/png?seed=Zen'); width: 24px; height: 24px;"></span>
+                    <span id="sidebarReceiverName">Zen</span>
                 </div>
                 <div class="user-profile-panel">
                     <div class="user-avatar-small" id="sidebarAvatar" style="background-image: url('https://cdn.discordapp.com/embed/avatars/0.png');"></div>
                     <div class="user-info">
                         <span class="user-name-small" id="sidebarName">Wumpus</span>
-                        <span class="user-tag-small">#0001</span>
                     </div>
                 </div>
             </div>
@@ -638,8 +631,8 @@
             <!-- Chat Area -->
             <div class="chat-main">
                 <div class="chat-header">
-                    <span class="hash">#</span>
-                    <span class="channel-name">general</span>
+                    <span class="hash">@</span>
+                    <span class="channel-name" id="headerReceiverName">Zen is my Discharge</span>
                 </div>
 
                 <div class="chat-messages">
@@ -649,7 +642,7 @@
                         <div class="line"></div>
                     </div>
 
-                    <!-- Gifter Message -->
+                    <!-- Gifter Message 1 -->
                     <div class="message-group">
                         <div class="message-avatar">
                             <img id="gifterPfp" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Gifter">
@@ -657,10 +650,9 @@
                         <div class="message-content">
                             <div class="message-header">
                                 <span class="message-author" id="gifterName">Wumpus</span>
-                                <span class="message-bot-tag">✓ APP</span>
                                 <span class="message-time" id="gifterTime">Today at 2:21 PM</span>
                             </div>
-                            <div class="message-text" id="gifterMsg">Congratulations you won some shit</div>
+                            <div class="message-text" id="gifterMsg1">Congratulations you won some shit</div>
 
                             <!-- Embed -->
                             <div class="discord-embed-container">
@@ -696,7 +688,7 @@
                         </div>
                     </div>
 
-                    <!-- Receiver Message -->
+                    <!-- Receiver Message 1 -->
                     <div class="message-group">
                         <div class="message-avatar">
                             <img id="receiverPfp" src="https://api.dicebear.com/7.x/adventurer/png?seed=Zen" alt="Receiver">
@@ -706,8 +698,41 @@
                                 <span class="message-author" id="receiverName">Zen is my Discharge</span>
                                 <span class="message-time" id="receiverTime">Today at 2:23 PM</span>
                             </div>
-                            <div class="message-text">Mog me bro</div>
+                            <div class="message-text" id="receiverMsg1">Mog me bro</div>
                         </div>
+                    </div>
+
+                    <!-- Optional Gifter Message 2 -->
+                    <div class="message-group" id="gifter2Group" style="display: none;">
+                        <div class="message-avatar">
+                            <img id="gifterPfp2" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Gifter">
+                        </div>
+                        <div class="message-content">
+                            <div class="message-header">
+                                <span class="message-author" id="gifterName2">Wumpus</span>
+                                <span class="message-time">Today at 2:25 PM</span>
+                            </div>
+                            <div class="message-text" id="gifterMsg2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Optional Receiver Reply 2 -->
+                    <div class="message-group" id="receiver2Group" style="display: none;">
+                        <div class="message-avatar">
+                            <img id="receiverPfp2" src="https://api.dicebear.com/7.x/adventurer/png?seed=Zen" alt="Receiver">
+                        </div>
+                        <div class="message-content">
+                            <div class="message-header">
+                                <span class="message-author" id="receiverName2">Zen is my Discharge</span>
+                                <span class="message-time">Today at 2:26 PM</span>
+                            </div>
+                            <div class="message-text" id="receiverMsg2"></div>
+                        </div>
+                    </div>
+
+                    <!-- New Messages Divider -->
+                    <div class="new-messages-divider">
+                        <div class="new-messages-text">New Messages</div>
                     </div>
                 </div>
 
@@ -725,33 +750,11 @@
     </div>
 
     <script>
-        // ====== CONFIGURATION & STATE ======
         const state = {
             gifter: { name: 'Wumpus', pfp: 'https://cdn.discordapp.com/embed/avatars/0.png' },
-            receiver: { name: 'Zen is my Discharge', pfp: 'https://api.dicebear.com/7.x/adventurer/png?seed=Zen' },
-            message: 'Congratulations you won some shit'
+            receiver: { name: 'Zen is my Discharge', pfp: 'https://api.dicebear.com/7.x/adventurer/png?seed=Zen' }
         };
 
-        // Cache DOM elements
-        const els = {
-            gifterId: document.getElementById('gifterId'),
-            receiverId: document.getElementById('receiverId'),
-            msgText: document.getElementById('msgText'),
-            gifterPfp: document.getElementById('gifterPfp'),
-            gifterName: document.getElementById('gifterName'),
-            gifterMsg: document.getElementById('gifterMsg'),
-            gifterTime: document.getElementById('gifterTime'),
-            receiverPfp: document.getElementById('receiverPfp'),
-            receiverName: document.getElementById('receiverName'),
-            receiverTime: document.getElementById('receiverTime'),
-            inputPlaceholder: document.getElementById('inputPlaceholder'),
-            dateText: document.getElementById('dateText'),
-            sidebarAvatar: document.getElementById('sidebarAvatar'),
-            sidebarName: document.getElementById('sidebarName'),
-            statusText: document.getElementById('statusText')
-        };
-
-        // ====== UTILS ======
         const formatTime = () => {
             const now = new Date();
             return 'Today at ' + now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -761,103 +764,132 @@
             return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
         };
 
-        const getRandomUser = () => {
-            const names = ["xX_Destroyer_Xx", "NitroGifter", "Snoopy", "Alex", "Luna", "Shadow", "Blaze", "Viper", "Ghost", "Sniper", "Reaper", "Frost"];
-            const randomName = names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 999);
-            return {
-                name: randomName,
-                pfp: `https://api.dicebear.com/7.x/adventurer/png?seed=${randomName}`
-            };
-        };
-
-        // ====== API FETCHING (Bulletproof 3-Fallback System) ======
         async function fetchUser(id) {
             if (!id || isNaN(id)) return null;
-            
-            els.statusText.innerText = "⏳ Fetching user data...";
 
-            // 1. Try Lanyard API
+            // 1. Lanyard
             try {
                 const res = await fetch(`https://api.lanyard.rest/v1/users/${id}`);
                 const data = await res.json();
                 if (data.success) {
                     const u = data.data.discord_user;
                     let pfp = 'https://cdn.discordapp.com/embed/avatars/0.png';
-                    if (u.avatar) {
-                        pfp = `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith('a_') ? 'gif' : 'png'}?size=128`;
-                    }
-                    els.statusText.innerText = "✅ Fetched via Lanyard";
-                    return { name: u.global_name || u.username, pfp };
+                    if (u.avatar) pfp = `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.${u.avatar.startsWith('a_') ? 'gif' : 'png'}?size=128`;
+                    return { name: u.global_name || u.display_name || u.username, pfp };
                 }
             } catch (e) {}
 
-            // 2. Try DiscordLookup API
+            // 2. DiscordLookup
             try {
                 const res = await fetch(`https://discordlookup.mesavirep.xyz/v1/user/${id}`);
                 const data = await res.json();
                 if (data && data.username) {
                     let pfp = 'https://cdn.discordapp.com/embed/avatars/0.png';
                     if (data.avatar && data.avatar.link) pfp = data.avatar.link;
-                    els.statusText.innerText = "✅ Fetched via DiscordLookup";
-                    return { name: data.global_name || data.username, pfp };
+                    return { name: data.global_name || data.display_name || data.username, pfp };
                 }
             } catch (e) {}
 
-            // 3. Try Japi API
+            // 3. Japi
             try {
                 const res = await fetch(`https://japi.rest/discord/v1/user/${id}`);
                 const data = await res.json();
                 if (data && data.data) {
-                    els.statusText.innerText = "✅ Fetched via Japi";
                     return { name: data.data.displayName || data.data.username, pfp: data.data.avatarURL };
                 }
             } catch (e) {}
 
-            els.statusText.innerText = "❌ Failed to fetch user.";
             return null;
         }
 
-        // ====== MAIN UPDATE LOOP ======
+        function getRandomUser() {
+            const names = ["xX_Destroyer_Xx", "NitroGifter", "Snoopy", "Alex", "Luna", "Shadow", "Blaze", "Viper", "Ghost"];
+            const randomName = names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 999);
+            return { name: randomName, pfp: `https://api.dicebear.com/7.x/adventurer/png?seed=${randomName}` };
+        }
+
         async function updateUI() {
-            els.dateText.innerText = formatDate();
-            els.gifterTime.innerText = formatTime();
-            els.receiverTime.innerText = formatTime();
+            document.getElementById('dateText').innerText = formatDate();
+            document.getElementById('gifterTime').innerText = formatTime();
+            document.getElementById('receiverTime').innerText = formatTime();
 
-            state.message = els.msgText.value || 'Congratulations you won some shit';
-            els.gifterMsg.innerText = state.message;
-
-            // Gifter Logic
-            const gifterId = els.gifterId.value.trim();
+            const gifterId = document.getElementById('gifterId').value.trim();
             if (gifterId) {
                 const f = await fetchUser(gifterId);
                 if (f) state.gifter = f;
             } else {
                 state.gifter = { name: 'Wumpus', pfp: 'https://cdn.discordapp.com/embed/avatars/0.png' };
             }
-            els.gifterName.innerText = state.gifter.name;
-            els.gifterPfp.src = state.gifter.pfp;
-            els.sidebarName.innerText = state.gifter.name;
-            els.sidebarAvatar.style.backgroundImage = `url('${state.gifter.pfp}')`;
-
-            // Receiver Logic
-            const receiverId = els.receiverId.value.trim();
+            
+            const receiverId = document.getElementById('receiverId').value.trim();
             if (receiverId) {
                 const f = await fetchUser(receiverId);
                 if (f) state.receiver = f;
             } else {
                 state.receiver = getRandomUser();
             }
-            els.receiverName.innerText = state.receiver.name;
-            els.receiverPfp.src = state.receiver.pfp;
-            els.inputPlaceholder.innerText = `Message @${state.receiver.name}`;
+
+            // Update Gifter UI
+            document.getElementById('gifterPfp').src = state.gifter.pfp;
+            document.getElementById('gifterPfp2').src = state.gifter.pfp;
+            document.getElementById('gifterName').innerText = state.gifter.name;
+            document.getElementById('gifterName2').innerText = state.gifter.name;
+            document.getElementById('sidebarName').innerText = state.gifter.name;
+            document.getElementById('sidebarAvatar').style.backgroundImage = `url('${state.gifter.pfp}')`;
+
+            // Update Receiver UI
+            document.getElementById('receiverPfp').src = state.receiver.pfp;
+            document.getElementById('receiverPfp2').src = state.receiver.pfp;
+            document.getElementById('receiverName').innerText = state.receiver.name;
+            document.getElementById('receiverName2').innerText = state.receiver.name;
+            document.getElementById('headerReceiverName').innerText = state.receiver.name;
+            document.getElementById('sidebarReceiverName').innerText = state.receiver.name;
+            document.getElementById('sidebarReceiverAvatar').style.backgroundImage = `url('${state.receiver.pfp}')`;
+            document.getElementById('inputPlaceholder').innerText = `Message @${state.receiver.name}`;
+
+            // Messages
+            document.getElementById('gifterMsg1').innerText = document.getElementById('gifterMsg1Input').value || "Congratulations you won some shit";
+            document.getElementById('receiverMsg1').innerText = document.getElementById('receiverMsg1Input').value || "Mog me bro";
+
+            const g2 = document.getElementById('gifterMsg2Input').value;
+            if (g2) {
+                document.getElementById('gifterMsg2').innerText = g2;
+                document.getElementById('gifter2Group').style.display = 'flex';
+            } else {
+                document.getElementById('gifter2Group').style.display = 'none';
+            }
+
+            const r2 = document.getElementById('receiverMsg2Input').value;
+            if (r2) {
+                document.getElementById('receiverMsg2').innerText = r2;
+                document.getElementById('receiver2Group').style.display = 'flex';
+            } else {
+                document.getElementById('receiver2Group').style.display = 'none';
+            }
+
+            const bottom = document.getElementById('bottomInput').value;
+            if (bottom) {
+                document.getElementById('inputPlaceholder').innerText = bottom;
+            }
         }
 
-        // ====== EVENT LISTENERS ======
-        els.gifterId.addEventListener('input', updateUI);
-        els.receiverId.addEventListener('input', updateUI);
-        els.msgText.addEventListener('input', updateUI);
+        // Initialize Inputs (Since we renamed IDs to avoid conflict with display elements)
+        document.getElementById('gifterId').addEventListener('input', updateUI);
+        document.getElementById('receiverId').addEventListener('input', updateUI);
+        
+        // We need to create hidden inputs for the messages to bind correctly
+        const gMsg1 = document.createElement('input'); gMsg1.id = 'gifterMsg1Input'; gMsg1.value = "Congratulations you won some shit"; gMsg1.style.display='none'; document.body.appendChild(gMsg1);
+        const rMsg1 = document.createElement('input'); rMsg1.id = 'receiverMsg1Input'; rMsg1.value = "Mog me bro"; rMsg1.style.display='none'; document.body.appendChild(rMsg1);
+        const gMsg2 = document.createElement('input'); gMsg2.id = 'gifterMsg2Input'; gMsg2.style.display='none'; document.body.appendChild(gMsg2);
+        const rMsg2 = document.createElement('input'); rMsg2.id = 'receiverMsg2Input'; rMsg2.style.display='none'; document.body.appendChild(rMsg2);
 
-        // ====== DOWNLOAD FUNCTION ======
+        // Bind the actual UI inputs to these hidden ones
+        document.getElementById('msgGifter1').addEventListener('input', (e) => { gMsg1.value = e.target.value; updateUI(); });
+        document.getElementById('msgReceiver1').addEventListener('input', (e) => { rMsg1.value = e.target.value; updateUI(); });
+        document.getElementById('msgGifter2').addEventListener('input', (e) => { gMsg2.value = e.target.value; updateUI(); });
+        document.getElementById('msgReceiver2').addEventListener('input', (e) => { rMsg2.value = e.target.value; updateUI(); });
+        document.getElementById('bottomInput').addEventListener('input', updateUI);
+
         function downloadImage() {
             const area = document.getElementById('captureArea');
             const btn = document.querySelector('.download-btn');
@@ -867,29 +899,28 @@
             btn.disabled = true;
 
             html2canvas(area, {
-                backgroundColor: '#313338',
-                scale: 2, // High Resolution
+                backgroundColor: '#000000',
+                scale: 2,
                 logging: false,
                 useCORS: true,
                 allowTaint: true
             }).then(canvas => {
                 const link = document.createElement('a');
-                link.download = 'panther-proof.png';
+                link.download = 'panther-chat.png';
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 
                 btn.innerHTML = originalText;
                 btn.disabled = false;
-                els.statusText.innerText = "✅ Image downloaded!";
+                document.getElementById('statusText').innerText = "✅ Image downloaded!";
             }).catch(err => {
                 console.error(err);
-                alert("Failed to generate image. " + err.message);
+                alert("Failed to generate image.");
                 btn.innerHTML = originalText;
                 btn.disabled = false;
             });
         }
 
-        // Initialize
         updateUI();
     </script>
 </body>
