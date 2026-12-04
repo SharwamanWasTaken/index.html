@@ -7,19 +7,17 @@
     
     <!-- =====================================================================
          EXTERNAL DEPENDENCIES
-         html2canvas: Used to take a high-resolution screenshot of the DOM.
          ===================================================================== -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
     <style>
         /* =====================================================================
-           1. FONTS & VARIABLES
-           We use 'gg sans' to perfectly match Discord's current UI font.
+           1. FONTS & GLOBAL VARIABLES
            ===================================================================== */
         @import url('https://fonts.googleapis.com/css2?family=gg+sans:wght@400;500;600;700&display=swap');
 
         :root {
-            /* --- Discord AMOLED Dark Theme Colors --- */
+            /* Discord Dark Theme Colors */
             --bg-app: #000000;
             --bg-sidebar: #0b0b0b;
             --bg-server-list: #000000;
@@ -27,18 +25,18 @@
             --bg-input: #383a40;
             --bg-hover: #1e1e1e;
             
-            /* --- Text Colors --- */
+            /* Text Colors */
             --text-normal: #dbdee1;
             --text-muted: #949ba4;
             --header-primary: #ffffff;
             
-            /* --- Brand Colors --- */
+            /* Brand Colors */
             --blurple: #5865f2;
             --green: #23a559;
             --red-new: #da373c;
             --border-subtle: rgba(255, 255, 255, 0.08);
             
-            /* --- Layout Metrics --- */
+            /* Layout Metrics */
             --sidebar-width: 240px;
             --server-list-width: 72px;
             --chat-height: 650px;
@@ -166,6 +164,7 @@
             color: var(--header-primary);
             cursor: pointer;
             margin: 0;
+            text-transform: none;
         }
 
         .download-btn {
@@ -575,12 +574,12 @@
         }
 
         /* =====================================================================
-           10. NEW MESSAGES DIVIDER (FIXED POSITION)
+           10. NEW MESSAGES DIVIDER
            ===================================================================== */
         .new-messages-divider {
             display: flex;
             align-items: center;
-            margin: 20px 0 10px 0;
+            margin: 10px 0 16px 0;
             position: relative;
         }
 
@@ -688,7 +687,7 @@
                 <input type="text" id="inputGifterId" placeholder="e.g. 1553624927947595776">
             </div>
             <div class="input-group">
-                <label>Gifter Display Name</label>
+                <label>Gifter Display Name (Override)</label>
                 <input type="text" id="inputGifterName" placeholder="Override Name (Optional)">
             </div>
 
@@ -697,7 +696,7 @@
                 <input type="text" id="inputReceiverId" placeholder="Leave blank for random">
             </div>
             <div class="input-group">
-                <label>Receiver Display Name</label>
+                <label>Receiver Display Name (Override)</label>
                 <input type="text" id="inputReceiverName" placeholder="Override Name (Optional)">
             </div>
 
@@ -810,6 +809,11 @@
                         </div>
                     </div>
 
+                    <!-- NEW MESSAGES DIVIDER (Moved above Receiver) -->
+                    <div class="new-messages-divider" id="newMessagesDivider">
+                        <div class="new-messages-text">New Messages</div>
+                    </div>
+
                     <!-- Receiver Message 1 -->
                     <div class="message-group">
                         <div class="message-avatar">
@@ -851,11 +855,6 @@
                             <div class="message-text" id="receiverMsgText2"></div>
                         </div>
                     </div>
-
-                    <!-- New Messages Divider -->
-                    <div class="new-messages-divider" id="newMessagesDivider">
-                        <div class="new-messages-text">New Messages</div>
-                    </div>
                 </div>
 
                 <!-- Input Box -->
@@ -879,7 +878,6 @@
            1. DOM ELEMENTS CACHE
            ================================================================= */
         const els = {
-            // Inputs
             gifterId: document.getElementById('inputGifterId'),
             gifterNameOverride: document.getElementById('inputGifterName'),
             receiverId: document.getElementById('inputReceiverId'),
@@ -890,29 +888,23 @@
             receiverMsg2: document.getElementById('inputReceiverMsg2'),
             toggleNewMessages: document.getElementById('toggleNewMessages'),
             
-            // Gifter Message 1 Elements
             gifterPfp1: document.getElementById('gifterPfp1'),
             gifterName1: document.getElementById('gifterName1'),
             gifterMsgText1: document.getElementById('gifterMsgText1'),
-            
-            // Receiver Message 1 Elements
             receiverPfp1: document.getElementById('receiverPfp1'),
             receiverName1: document.getElementById('receiverName1'),
             receiverMsgText1: document.getElementById('receiverMsgText1'),
             
-            // Gifter Message 2 Elements
             gifterGroup2: document.getElementById('gifterGroup2'),
             gifterPfp2: document.getElementById('gifterPfp2'),
             gifterName2: document.getElementById('gifterName2'),
             gifterMsgText2: document.getElementById('gifterMsgText2'),
             
-            // Receiver Message 2 Elements
             receiverGroup2: document.getElementById('receiverGroup2'),
             receiverPfp2: document.getElementById('receiverPfp2'),
             receiverName2: document.getElementById('receiverName2'),
             receiverMsgText2: document.getElementById('receiverMsgText2'),
 
-            // Sidebar & Header Elements
             sidebarName: document.getElementById('sidebarName'),
             sidebarAvatar: document.getElementById('sidebarAvatar'),
             sidebarReceiverName: document.getElementById('sidebarReceiverName'),
@@ -928,31 +920,19 @@
            2. STATE MANAGEMENT
            ================================================================= */
         const state = {
-            gifter: {
-                name: 'Wumpus',
-                pfp: 'https://cdn.discordapp.com/embed/avatars/0.png'
-            },
-            receiver: {
-                name: 'Random User',
-                pfp: 'https://api.dicebear.com/7.x/adventurer/png?seed=Zen'
-            }
+            gifter: { name: 'Wumpus', pfp: 'https://cdn.discordapp.com/embed/avatars/0.png' },
+            receiver: { name: 'Random User', pfp: 'https://api.dicebear.com/7.x/adventurer/png?seed=Zen' }
         };
 
         /* =================================================================
            3. UTILITY FUNCTIONS
            ================================================================= */
-        const getFormattedDate = () => {
-            const date = new Date();
-            return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-        };
+        const getFormattedDate = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
         const getRandomUser = () => {
             const names = ["xX_Destroyer_Xx", "NitroGifter", "Snoopy", "Alex", "Luna", "Shadow", "Blaze", "Viper", "Ghost", "Sniper"];
             const randomName = names[Math.floor(Math.random() * names.length)] + Math.floor(Math.random() * 999);
-            return {
-                name: randomName,
-                pfp: `https://api.dicebear.com/7.x/adventurer/png?seed=${randomName}`
-            };
+            return { name: randomName, pfp: `https://api.dicebear.com/7.x/adventurer/png?seed=${randomName}` };
         };
 
         /* =================================================================
@@ -1013,7 +993,6 @@
            5. MAIN UI UPDATE FUNCTION
            ================================================================= */
         async function updateUI() {
-            // Set Date
             els.dateText.innerText = getFormattedDate();
 
             // --- 1. Update Gifter ---
@@ -1116,25 +1095,21 @@
             const btn = document.querySelector('.download-btn');
             const originalHTML = btn.innerHTML;
             
-            // Set loading state
             btn.innerHTML = "⏳ Generating...";
             btn.disabled = true;
 
-            // Use html2canvas to render the HTML to an image
             html2canvas(area, {
-                backgroundColor: '#000000', // Force pure black background
-                scale: 2, // 2x resolution for crisp text
+                backgroundColor: '#000000',
+                scale: 2,
                 logging: false,
-                useCORS: true, // Allow external images (avatars, gifts)
+                useCORS: true,
                 allowTaint: true
             }).then(canvas => {
-                // Create download link
                 const link = document.createElement('a');
                 link.download = `panther_proof_${Date.now()}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
                 
-                // Reset button
                 btn.innerHTML = originalHTML;
                 btn.disabled = false;
                 els.statusText.innerText = "✅ Image downloaded successfully!";
@@ -1150,7 +1125,6 @@
         /* =================================================================
            8. INITIALIZATION
            ================================================================= */
-        // Run updateUI once on page load to populate everything
         updateUI();
     </script>
 </body>
