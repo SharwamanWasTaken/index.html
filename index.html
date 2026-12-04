@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Discord Proof Generator</title>
-    <!-- html2canvas library to take perfect screenshots of the HTML -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=gg+sans:wght@400;500;600;700&display=swap');
@@ -14,7 +13,6 @@
             --bg-embed: #2b2d31;
             --text-normal: #dbdee1;
             --text-muted: #949ba4;
-            --text-link: #00a8fc;
             --header-primary: #f2f3f5;
             --blurple: #5865f2;
             --green: #23a559;
@@ -32,30 +30,31 @@
             color: var(--text-normal);
             display: flex;
             justify-content: center;
+            align-items: center;
+            min-height: 100vh;
             padding: 20px;
-            height: 100vh;
-            overflow-y: auto;
         }
 
         .app-container {
             display: flex;
             gap: 20px;
-            max-width: 1200px;
+            max-width: 1100px;
             width: 100%;
+            align-items: flex-start;
         }
 
-        /* SETTINGS PANEL */
+        /* --- SETTINGS PANEL --- */
         .settings {
-            width: 350px;
+            width: 320px;
             background-color: #2b2d31;
             padding: 20px;
             border-radius: 8px;
-            height: fit-content;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
         .settings h2 {
             color: var(--header-primary);
-            font-size: 20px;
+            font-size: 18px;
             margin-bottom: 20px;
         }
 
@@ -65,22 +64,26 @@
 
         .input-group label {
             display: block;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .input-group input {
             width: 100%;
             background-color: #1e1f22;
-            border: none;
+            border: 1px solid #1e1f22;
             color: var(--text-normal);
             padding: 10px;
             border-radius: 4px;
             font-size: 14px;
             outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--blurple);
         }
 
         .download-btn {
@@ -93,7 +96,7 @@
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            margin-top: 20px;
+            margin-top: 10px;
             transition: 0.2s;
         }
 
@@ -101,16 +104,16 @@
             background-color: #1e8f4b;
         }
 
-        /* DISCORD PREVIEW AREA */
+        /* --- DISCORD PREVIEW AREA --- */
         .discord-preview {
             flex: 1;
             background-color: var(--bg-dark);
             border-radius: 8px;
             display: flex;
             flex-direction: column;
-            position: relative;
+            height: 500px; /* Fixed height so input box sits at bottom */
             overflow: hidden;
-            height: 600px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
         /* Top Bar */
@@ -125,6 +128,7 @@
             font-size: 15px;
             box-shadow: 0 1px 2px rgba(0,0,0,0.1);
             z-index: 10;
+            flex-shrink: 0;
         }
         
         .top-bar .hash {
@@ -146,7 +150,7 @@
         .date-divider {
             display: flex;
             align-items: center;
-            margin: 20px 0;
+            margin: 10px 0 20px 0;
         }
 
         .date-divider .line {
@@ -166,7 +170,7 @@
         .message-group {
             display: flex;
             gap: 16px;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
         }
 
         .avatar-container {
@@ -216,7 +220,7 @@
             word-wrap: break-word;
         }
 
-        /* Embed Styles */
+        /* --- EMBED STYLES --- */
         .discord-embed {
             background-color: var(--bg-embed);
             border-left: 4px solid var(--blurple);
@@ -232,7 +236,6 @@
         .embed-main {
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
         }
 
         .embed-title {
@@ -272,17 +275,60 @@
             font-size: 12px;
         }
 
-        .embed-thumbnail {
+        /* CSS Drawn Gift Image (Never Breaks) */
+        .gift-image-placeholder {
             width: 160px;
-            height: 160px;
+            height: 120px;
             border-radius: 4px;
-            object-fit: cover;
+            background: linear-gradient(135deg, #5865f2 0%, #4752c4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
         }
 
-        /* Message Input Box */
+        /* Green Ribbon */
+        .gift-image-placeholder::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 100%;
+            background-color: #23a559;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* Green Bow */
+        .gift-image-placeholder::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #23a559;
+            border-radius: 50%;
+            top: 10px;
+        }
+
+        .gift-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #f2f3f5;
+            border-radius: 50%;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #5865f2;
+        }
+
+        /* --- INPUT BOX --- */
         .message-input-wrapper {
             padding: 0 16px 24px 16px;
             background-color: var(--bg-dark);
+            flex-shrink: 0;
         }
 
         .message-input {
@@ -309,14 +355,14 @@
             font-size: 20px;
         }
 
-        /* Hide scrollbars for the screenshot */
+        /* Hide scrollbars */
         ::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body>
 
 <div class="app-container">
-    <!-- Controls -->
+    <!-- Settings -->
     <div class="settings">
         <h2>Panther Generator</h2>
         
@@ -340,23 +386,25 @@
         </button>
     </div>
 
-    <!-- Live Preview -->
+    <!-- Preview Area -->
     <div class="discord-preview" id="captureArea">
+        <!-- Top Bar -->
         <div class="top-bar">
             <span class="hash">#</span> general
         </div>
 
+        <!-- Chat Area -->
         <div class="chat-area">
             <div class="date-divider">
                 <div class="line"></div>
-                <div class="text" id="dateText">16 November 2026</div>
+                <div class="text" id="dateText">Today</div>
                 <div class="line"></div>
             </div>
 
             <!-- Gifter Message -->
             <div class="message-group">
                 <div class="avatar-container">
-                    <img id="gifterPfp" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="avatar">
+                    <img id="gifterPfp" src="https://cdn.discordapp.com/embed/avatars/0.png">
                 </div>
                 <div class="message-content">
                     <div class="message-header">
@@ -377,7 +425,10 @@
                                 <span class="embed-footer">Expires in 42 hours</span>
                             </div>
                         </div>
-                        <img class="embed-thumbnail" src="https://cdn.discordapp.com/attachments/1396821875723604032/1397829629963665428/SELECT-YOUR-REWARD.png" alt="gift">
+                        <!-- Pure CSS Gift Image so it never breaks -->
+                        <div class="gift-image-placeholder">
+                            <div class="gift-icon">D</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -385,7 +436,7 @@
             <!-- Receiver Message -->
             <div class="message-group">
                 <div class="avatar-container">
-                    <img id="receiverPfp" src="https://api.dicebear.com/7.x/adventurer/png?seed=Zen" alt="avatar">
+                    <img id="receiverPfp" src="https://api.dicebear.com/7.x/adventurer/png?seed=Zen">
                 </div>
                 <div class="message-content">
                     <div class="message-header">
@@ -408,7 +459,6 @@
 </div>
 
 <script>
-    // Formatters
     const formatTime = () => {
         const now = new Date();
         return 'Today at ' + now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -418,7 +468,6 @@
         return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     };
 
-    // Fetching Logic
     async function fetchUser(id) {
         if (!id || isNaN(id)) return null;
         try {
@@ -443,18 +492,15 @@
         };
     }
 
-    // Update Logic
     async function updateUI() {
-        // Setup Dates
         document.getElementById('dateText').innerText = formatDate();
         document.getElementById('gifterTime').innerText = formatTime();
         document.getElementById('receiverTime').innerText = formatTime();
 
-        // Update Message
         const msg = document.getElementById('msgText').value;
         document.getElementById('gifterMsg').innerText = msg;
 
-        // Handle Gifter
+        // Gifter
         const gifterId = document.getElementById('gifterId').value.trim();
         let gifter = { name: 'Wumpus', pfp: 'https://cdn.discordapp.com/embed/avatars/0.png' };
         if (gifterId) {
@@ -464,7 +510,7 @@
         document.getElementById('gifterName').innerText = gifter.name;
         document.getElementById('gifterPfp').src = gifter.pfp;
 
-        // Handle Receiver
+        // Receiver
         const receiverId = document.getElementById('receiverId').value.trim();
         let receiver = getRandomUser();
         if (receiverId) {
@@ -476,16 +522,12 @@
         document.getElementById('inputPlaceholder').innerText = `Message @${receiver.name}`;
     }
 
-    // Add listeners
     document.getElementById('gifterId').addEventListener('input', updateUI);
     document.getElementById('receiverId').addEventListener('input', updateUI);
     document.getElementById('msgText').addEventListener('input', updateUI);
 
-    // Download logic using html2canvas
     function downloadImage() {
         const area = document.getElementById('captureArea');
-        
-        // Show loading state
         const btn = document.querySelector('.download-btn');
         const originalText = btn.innerText;
         btn.innerText = "Generating...";
@@ -493,7 +535,7 @@
 
         html2canvas(area, {
             backgroundColor: '#313338',
-            scale: 2, // 2x scale for high resolution (Retina)
+            scale: 2,
             logging: false,
             useCORS: true
         }).then(canvas => {
@@ -512,7 +554,6 @@
         });
     }
 
-    // Initial call
     updateUI();
 </script>
 
