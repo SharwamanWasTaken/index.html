@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nosify Replica - Image Generator</title>
+    <title>Panther - Proof Generator</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
@@ -111,47 +111,6 @@
         }
         .chip:hover { border-color: var(--pink); color: var(--text); }
 
-        /* Toggle Switch */
-        .toggle-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background-color: var(--bg);
-            border: 1px solid var(--border);
-            padding: 12px;
-            border-radius: 10px;
-            margin-top: 16px;
-        }
-        .toggle-text h4 { font-size: 14px; font-weight: 600; }
-        .toggle-text p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-        
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 46px;
-            height: 26px;
-        }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #27272a;
-            transition: .4s;
-            border-radius: 34px;
-        }
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 18px; width: 18px;
-            left: 4px; bottom: 4px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-        input:checked + .slider { background-color: var(--pink); }
-        input:checked + .slider:before { transform: translateX(20px); }
-
         /* Color Picker */
         .color-picker { display: flex; gap: 12px; align-items: center; }
         .color-circle {
@@ -188,29 +147,6 @@
             font-weight: 600;
         }
 
-        /* Background Grid */
-        .bg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .bg-option {
-            height: 80px;
-            border-radius: 10px;
-            background-color: #222;
-            border: 2px solid transparent;
-            cursor: pointer;
-            background-size: cover;
-            background-position: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .bg-option.active { border-color: var(--pink); }
-        .bg-option span {
-            position: absolute;
-            bottom: 0; left: 0; right: 0;
-            background: rgba(0,0,0,0.6);
-            padding: 4px;
-            font-size: 11px;
-            text-align: center;
-        }
-
         /* Canvas Preview */
         #previewCanvas {
             width: 100%;
@@ -244,7 +180,7 @@
 
 <div class="container">
     <div class="header">
-        <span>✦</span> nosify
+        <span>✦</span> panther
     </div>
 
     <!-- Live Preview -->
@@ -267,11 +203,11 @@
                 <span>Item</span>
                 <span id="itemCount">0/45</span>
             </div>
-            <input type="text" id="itemInput" placeholder="Permanent Dragon" maxlength="45" value="Permanent Dragon">
+            <input type="text" id="itemInput" placeholder="Discord Nitro Boost" maxlength="45" value="Discord Nitro Boost">
             <div class="chips" style="margin-top: 10px;">
-                <div class="chip" onclick="setItem('Permanent Dragon')">Permanent Dragon</div>
-                <div class="chip" onclick="setItem('Permanent Kitsune')">Permanent Kitsune</div>
-                <div class="chip" onclick="setItem('Permanent Leopard')">Permanent Leopard</div>
+                <div class="chip" onclick="setItem('Discord Nitro Boost')">Discord Nitro Boost</div>
+                <div class="chip" onclick="setItem('Roblox 4,500 Giftcard')">Roblox 4,500 Giftcard</div>
+                <div class="chip" onclick="setItem('Minecraft Account')">Minecraft Account</div>
             </div>
         </div>
 
@@ -280,18 +216,7 @@
                 <span>Send to (username)</span>
                 <span id="userCount">0/30</span>
             </div>
-            <input type="text" id="userInput" placeholder="Icyioice2210" maxlength="30" value="Icyioice2210">
-        </div>
-
-        <div class="toggle-row">
-            <div class="toggle-text">
-                <h4>Cut long names</h4>
-                <p>Adds "..." after 11 letters like in game</p>
-            </div>
-            <label class="switch">
-                <input type="checkbox" id="cutNamesToggle">
-                <span class="slider"></span>
-            </label>
+            <input type="text" id="userInput" placeholder="Panther" maxlength="30" value="Panther">
         </div>
     </div>
 
@@ -323,21 +248,6 @@
         </div>
     </div>
 
-    <!-- Section 3: Background -->
-    <div class="panel">
-        <div class="panel-header">
-            <span class="num-badge">03</span> Background
-            <span style="margin-left: auto; font-size: 13px; color: var(--muted);" id="bgName">Café Wall</span>
-        </div>
-        <div class="bg-grid">
-            <!-- Replacing actual images with colors to ensure it works instantly -->
-            <div class="bg-option active" style="background-color: #eab308;" onclick="setBg('#eab308', 'Café Wall', this)"><span>Café Wall</span></div>
-            <div class="bg-option" style="background-color: #1e3a8a;" onclick="setBg('#1e3a8a', 'Night Sky', this)"><span>Night Sky</span></div>
-            <div class="bg-option" style="background-color: #166534;" onclick="setBg('#166534', 'Green House', this)"><span>Green House</span></div>
-            <div class="bg-option" style="background-color: #7f1d1d;" onclick="setBg('#7f1d1d', 'Kingdom', this)"><span>Kingdom</span></div>
-        </div>
-    </div>
-
     <!-- Download Button -->
     <button class="download-btn" onclick="downloadImage()">
         ⬇️ Download image
@@ -347,12 +257,10 @@
 <script>
     // State
     let state = {
-        item: 'Permanent Dragon',
-        user: 'Icyioice2210',
+        item: 'Discord Nitro Boost',
+        user: 'Panther',
         color: '#ff66b2',
-        size: 100,
-        bg: '#eab308',
-        cutNames: false
+        size: 100
     };
 
     const canvas = document.getElementById('previewCanvas');
@@ -363,10 +271,8 @@
     const userInput = document.getElementById('userInput');
     const itemCount = document.getElementById('itemCount');
     const userCount = document.getElementById('userCount');
-    const cutToggle = document.getElementById('cutNamesToggle');
     const sizeDisplay = document.getElementById('sizeDisplay');
     const colorName = document.getElementById('colorName');
-    const bgName = document.getElementById('bgName');
 
     // Event Listeners
     itemInput.addEventListener('input', (e) => {
@@ -378,11 +284,6 @@
     userInput.addEventListener('input', (e) => {
         state.user = e.target.value;
         userCount.innerText = `${state.user.length}/30`;
-        draw();
-    });
-
-    cutToggle.addEventListener('change', (e) => {
-        state.cutNames = e.target.checked;
         draw();
     });
 
@@ -410,40 +311,20 @@
         draw();
     }
 
-    function setBg(hex, name, el) {
-        state.bg = hex;
-        bgName.innerText = name;
-        document.querySelectorAll('.bg-option').forEach(c => c.classList.remove('active'));
-        el.classList.add('active');
-        draw();
-    }
-
     // The Magic Canvas Drawing Function
     function draw() {
-        // Clear canvas
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Draw Background
-        ctx.fillStyle = state.bg;
+        // Draw Discord Dark Background
+        ctx.fillStyle = '#313338'; // Discord background color
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         // Draw Text
-        const baseFontSize = 24;
+        const baseFontSize = 28;
         const fontSize = baseFontSize * (state.size / 100);
         ctx.font = `700 ${fontSize}px "Inter", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        // Prepare strings
-        let itemStr = state.item;
-        let userStr = state.user;
-
-        if (state.cutNames) {
-            if (itemStr.length > 11) itemStr = itemStr.substring(0, 11) + '...';
-            if (userStr.length > 11) userStr = userStr.substring(0, 11) + '...';
-        }
-
-        const mainText = `Sending gift <${itemStr}> to ${userStr}...`;
+        const mainText = `Sending gift <${state.item}> to ${state.user}...`;
         const subText = `Gift sent successfully!`;
 
         const centerX = canvas.width / 2;
@@ -458,11 +339,11 @@
         ctx.shadowOffsetY = 2;
 
         // Draw Stroke
-        ctx.strokeText(mainText, centerX, centerY - 20);
+        ctx.strokeText(mainText, centerX, centerY - 25);
 
         // Draw Fill
         ctx.fillStyle = state.color;
-        ctx.fillText(mainText, centerX, centerY - 20);
+        ctx.fillText(mainText, centerX, centerY - 25);
 
         // Draw Sub Text (Green)
         ctx.font = `600 ${fontSize * 0.8}px "Inter", sans-serif`;
@@ -474,13 +355,13 @@
         ctx.fillStyle = '#4ade80'; // Green
         ctx.fillText(subText, centerX, centerY + 25);
 
-        // Reset shadow for next draws
+        // Reset shadow
         ctx.shadowColor = 'transparent';
     }
 
     function downloadImage() {
         const link = document.createElement('a');
-        link.download = 'nosify-proof.png';
+        link.download = 'panther-proof.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
     }
