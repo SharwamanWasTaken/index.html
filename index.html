@@ -7,17 +7,19 @@
     
     <!-- =====================================================================
          EXTERNAL DEPENDENCIES
+         html2canvas: Used to take a high-resolution screenshot of the DOM.
          ===================================================================== -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
     <style>
         /* =====================================================================
            1. FONTS & GLOBAL VARIABLES
+           We use 'gg sans' to perfectly match Discord's current UI font.
            ===================================================================== */
         @import url('https://fonts.googleapis.com/css2?family=gg+sans:wght@400;500;600;700&display=swap');
 
         :root {
-            /* Discord Dark Theme Colors */
+            /* --- Discord AMOLED Dark Theme Colors --- */
             --bg-app: #000000;
             --bg-sidebar: #0b0b0b;
             --bg-server-list: #000000;
@@ -25,21 +27,21 @@
             --bg-input: #383a40;
             --bg-hover: #1e1e1e;
             
-            /* Text Colors */
+            /* --- Text Colors --- */
             --text-normal: #dbdee1;
             --text-muted: #949ba4;
             --header-primary: #ffffff;
             
-            /* Brand Colors */
+            /* --- Brand Colors --- */
             --blurple: #5865f2;
             --green: #23a559;
             --red-new: #da373c;
             --border-subtle: rgba(255, 255, 255, 0.08);
             
-            /* Layout Metrics */
+            /* --- Layout Metrics --- */
             --sidebar-width: 240px;
             --server-list-width: 72px;
-            --chat-height: 650px;
+            --chat-height: 700px;
             --avatar-size: 40px;
         }
 
@@ -71,7 +73,7 @@
         .app-wrapper {
             display: flex;
             gap: 24px;
-            max-width: 1400px;
+            max-width: 1500px;
             width: 100%;
             align-items: flex-start;
         }
@@ -120,7 +122,7 @@
             letter-spacing: 0.8px;
         }
 
-        .input-group input {
+        .input-group input, .input-group select {
             width: 100%;
             background-color: var(--bg-server-list);
             border: 2px solid transparent;
@@ -132,7 +134,7 @@
             transition: border-color 0.2s;
         }
 
-        .input-group input:focus {
+        .input-group input:focus, .input-group select:focus {
             border-color: var(--blurple);
         }
 
@@ -574,12 +576,12 @@
         }
 
         /* =====================================================================
-           10. NEW MESSAGES DIVIDER
+           10. NEW MESSAGES DIVIDER (FIXED POSITION)
            ===================================================================== */
         .new-messages-divider {
             display: flex;
             align-items: center;
-            margin: 10px 0 16px 0;
+            margin: 20px 0 10px 0;
             position: relative;
         }
 
@@ -682,6 +684,15 @@
         <div class="settings-panel">
             <h2>✨ Panther Generator</h2>
             
+            <div class="input-group">
+                <label>Proof Type</label>
+                <select id="proofType">
+                    <option value="nitro">Discord Nitro</option>
+                    <option value="roblox">Roblox Giftcard</option>
+                    <option value="minecraft">Minecraft Account</option>
+                </select>
+            </div>
+
             <div class="input-group">
                 <label>Gifter ID (For PFP)</label>
                 <input type="text" id="inputGifterId" placeholder="e.g. 1553624927947595776">
@@ -878,6 +889,7 @@
            1. DOM ELEMENTS CACHE
            ================================================================= */
         const els = {
+            proofType: document.getElementById('proofType'),
             gifterId: document.getElementById('inputGifterId'),
             gifterNameOverride: document.getElementById('inputGifterName'),
             receiverId: document.getElementById('inputReceiverId'),
@@ -1072,6 +1084,9 @@
             } else {
                 els.newMessagesDivider.style.display = 'none';
             }
+
+            // --- 5. Update Proof Type (Image/Text based on selection) ---
+            // (This is a placeholder for now, you can add dynamic images based on proofType.value)
         }
 
         /* =================================================================
