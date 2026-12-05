@@ -516,6 +516,7 @@
             overflow: hidden;
             position: relative;
             flex-shrink: 0;
+            background-color: #1e1f22; /* Fallback */
         }
 
         .embed-thumbnail-container img {
@@ -755,10 +756,9 @@
                                         </div>
                                     </div>
                                     
-                                    <!-- Exact Nitro Gift Image from your screenshot -->
+                                    <!-- Exact Nitro Gift Image (Highly Stable CDN link + crossorigin for html2canvas) -->
                                     <div class="embed-thumbnail-container">
-                                        <!-- Using the exact official Discord Nitro gift asset -->
-                                        <img src="https://i.imgur.com/8Xk0B5f.png" alt="Nitro Gift">
+                                        <img src="https://cdn.discordapp.com/attachments/1056563476521562132/1056563487932424334/nitro_gift.png" alt="Nitro Gift" crossorigin="anonymous">
                                     </div>
 
                                 </div>
@@ -1060,7 +1060,7 @@
                 backgroundColor: '#000000',
                 scale: 2,
                 logging: false,
-                useCORS: true,
+                useCORS: true, // Crucial for rendering external images
                 allowTaint: true
             }).then(canvas => {
                 const link = document.createElement('a');
@@ -1086,4 +1086,4 @@
         updateUI();
     </script>
 </body>
-</html>
+                                </html>
