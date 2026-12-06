@@ -183,10 +183,10 @@ async function importId(){
 var id=$("did").value.replace(/\D/g,"");
 if(id.length<17||id.length>20){setStatus("Enter a valid Discord ID (17 to 20 digits).",false);return}
 setStatus("Fetching...",true);
-var name=null,url=null;
-try{var r=await fetch("https://api.lanyard.rest/v1/users/"+id);var j=await r.json();if(j&&j.success&&j.data&&j.data.discord_user){var u=j.data.discord_user;name=u.global_name||u.username;url=u.avatar?"https://cdn.discordapp.com/avatars/"+u.id+"/"+u.avatar+"."+(u.avatar.startsWith("a_")?"gif":"png")+"?size=128":"https://cdn.discordapp.com/embed/avatars/0.png"}}catch(e){}
-if(!name){try{var r2=await fetch("https://discordlookup.mesavirep.xyz/v1/user/"+id);var d=await r2.json();if(d&&d.username){name=d.username;url=(d.avatar&&d.avatar.link)||"https://cdn.discordapp.com/embed/avatars/0.png"}}catch(e){}}
-if(!name){setStatus("Could not reach Discord from this page. Open the downloaded copy of the tool instead.",false);return}
+var name=null,url=null,errs=[];
+try{var r=await fetch("https://api.lanyard.rest/v1/users/"+id);var j=await r.json();if(j&&j.success&&j.data&&j.data.discord_user){var u=j.data.discord_user;name=u.global_name||u.username;url=u.avatar?"https://cdn.discordapp.com/avatars/"+u.id+"/"+u.avatar+"."+(u.avatar.startsWith("a_")?"gif":"png")+"?size=128":"https://cdn.discordapp.com/embed/avatars/0.png"}else{errs.push("Lanyard: "+((j&&j.error&&j.error.message)||"user not found"))}}catch(e){errs.push("Lanyard: "+e.message)}
+if(!name){var bk=["https://discordlookup.mesavirep.xyz/v1/user/","https://discordlookup.mesalytic.moe/v1/user/"];for(var bi=0;bi<bk.length&&!name;bi++){try{var r2=await fetch(bk[bi]+id);var d=await r2.json();if(d&&d.username){name=d.username;url=(d.avatar&&d.avatar.link)||"https://cdn.discordapp.com/embed/avatars/0.png"}else{errs.push("Backup "+(bi+1)+": "+((d&&d.message)||("HTTP "+r2.status)))}}catch(e){errs.push("Backup "+(bi+1)+": "+e.message)}}}
+if(!name){setStatus("Could not fetch this user. "+errs.join(" | "),false);return}
 $("u").value=name;draw();
 loadAv(url,function(im){av=im;saveProfile();draw();setStatus("Imported "+name,true)},function(){saveProfile();draw();setStatus("Name imported, but the picture could not load.",false)});
 }
