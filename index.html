@@ -81,6 +81,7 @@ input[type=number],input[type=text]{width:100%;padding:8px;border-radius:8px;bor
 </div>
 <div class="card">
 <img id="out" alt="Preview">
+<div class="btn" id="dl" style="margin-top:10px">Download</div>
 <div class="hint">Press and hold (phone) or right-click (PC) the preview and choose Save image.</div>
 </div>
 </div>
@@ -101,9 +102,18 @@ var b=document.createElement("canvas");b.width=Math.max(2,Math.round(w/8));b.hei
 var bk=b.getContext("2d");bk.imageSmoothingEnabled=true;bk.drawImage(a,0,0,b.width,b.height);
 g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(b,0,0,b.width,b.height,x-4,y-s*0.15,w,h);g.restore();
 }
-var av2=null,p2r={n:"Mia",c:"#3ba55c",nc:"#f2f3f5"};
-var pn=["Mia","Noah","Luna","Kai","Zane","Aria","Leo","Nova","Finn","Ruby","Axel","Ivy"],pc=["#5865f2","#3ba55c","#faa61a","#eb459e","#ed4245","#9b59b6","#1abc9c"];
-function shuf(){p2r={n:pn[Math.floor(Math.random()*pn.length)],c:pc[Math.floor(Math.random()*pc.length)],nc:ncols[Math.floor(Math.random()*ncols.length)]};$("p2n").placeholder=p2r.n;av2=null}
+var av2=null,p2r={n:"Mia",c:"#3ba55c",nc:"#f2f3f5"},lastC=null,crop={t:0,b:0};
+var pn=["ZoeTheCluster","destroyersmh","xVortexx","N1ghtOwl","clutch.god","ghostbyte","Frag0ut","lowkeyLethal","PixelReaper","chaosfn","sn1p3r","rageq1t","glitchwitch","0xDevour","ShadowFPS","KDAhunter","mxsty","zzzDrift","SweatyTryhard","ratio_king","TheCluster","toxicity","voidwalker","nxtlvl"],pc=["#5865f2"];
+function makeArt(){
+var c=document.createElement("canvas");c.width=c.height=128;var g=c.getContext("2d");
+var hue=Math.floor(Math.random()*360),hue2=(hue+40+Math.floor(Math.random()*80))%360;
+var gr=g.createLinearGradient(0,0,128,128);gr.addColorStop(0,"hsl("+hue+",70%,14%)");gr.addColorStop(1,"hsl("+hue2+",70%,22%)");
+g.fillStyle=gr;g.fillRect(0,0,128,128);
+var n=7,cs=14,ox=15;
+g.fillStyle="hsl("+(Math.random()<0.5?hue:hue2)+",95%,62%)";
+for(var yy=0;yy<n;yy++)for(var xx=0;xx<4;xx++){if(Math.random()<0.55){g.fillRect(ox+xx*cs,ox+yy*cs,cs,cs);g.fillRect(ox+(n-1-xx)*cs,ox+yy*cs,cs,cs)}}
+return c}
+function shuf(){p2r={n:pn[Math.floor(Math.random()*pn.length)],c:pc[0],nc:"#f2f3f5",art:makeArt()};$("p2n").placeholder=p2r.n;av2=null}
 function drawNew(g,u,W,y){
 var t="NEW MESSAGES";g.font="700 "+(13*u)+"px "+F;g.textAlign="center";g.textBaseline="middle";
 var w=g.measureText(t).width+24*u;
@@ -123,7 +133,7 @@ function drawP2(g,u,x,y){
 var as=40*u,cx=x+56*u,nm=$("p2n").value.trim()||p2r.n,t2=$("p2t").value.trim();
 g.save();g.beginPath();g.arc(x+as/2,y+as/2,as/2,0,Math.PI*2);g.clip();
 if(av2){var s=Math.min(av2.width,av2.height);g.drawImage(av2,(av2.width-s)/2,(av2.height-s)/2,s,s,x,y,as,as)}
-else{g.fillStyle=p2r.c;g.fillRect(x,y,as,as);g.fillStyle="#fff";g.font="700 "+(20*u)+"px "+F;g.textAlign="center";g.textBaseline="middle";g.fillText(nm.charAt(0).toUpperCase(),x+as/2,y+as/2+1)}
+else{g.drawImage(p2r.art,x,y,as,as)}
 g.restore();
 g.textAlign="left";g.textBaseline="top";
 g.font="600 "+(16*u)+"px "+F;g.fillStyle="#f2f3f5";g.fillText(nm,cx,y+2*u);
@@ -146,6 +156,7 @@ var maxih=H-hh-th-gap-dh-m2h-barH-(p2?0:nmH);if(ih>maxih){ih=maxih*sc>0?maxih:ih
 var bw=Math.max(off+iw,msg?off+220*u:0),mainH=Math.max(msg?40*u:0,hh+th+(img?gap+ih:0)),bh=mainH+dh+m2h+barH+(p2?0:nmH);
 if(!msg&&!img){bw=0;bh=0}
 var px=(W-bw)*$("x").value/100,py=(H-bh)*$("y").value/100;var dvy=py;py+=dh;var p2y=0;var barY=0,nmY=0;if(p2){if($("p2p").value==="a"){p2y=py;nmY=p2y+p2h+(20*u+nmH)/2;py+=m2h;barY=py+mainH+18*u}else{nmY=py+mainH+(20*u+nmH)/2;p2y=py+mainH+20*u+nmH;barY=p2y+p2h+18*u}}else{nmY=py+mainH+(20*u+nmH)/2;barY=py+mainH+18*u+nmH}
+var ly0=dvy+dh/2-2*u,endY=bar?barY+44*u:((p2&&$("p2p").value!=="a")?p2y+p2h:py+mainH),cropT=Math.max(0,dh?ly0-18*u:dvy-10*u),cropB=Math.min(H,endY+14*u);if(!msg){cropT=0;cropB=H}
 if(msg){
 if(dh){var ly=dvy+dh/2-2*u;g.fillStyle="#3f4147";g.fillRect(16*u,ly,W-32*u,Math.max(1,u));g.font="600 "+(12*u)+"px "+F;g.textAlign="center";g.textBaseline="middle";var dt=$("dt").value;var dw=g.measureText(dt).width+16*u;g.fillStyle=bg;g.fillRect(W/2-dw/2,ly-9*u,dw,18*u);g.fillStyle="#949ba4";g.fillText(dt,W/2,ly+1*u)}
 if(p2)drawP2(g,u,px,p2y);
@@ -169,7 +180,7 @@ if(img){
 var ix=px+off,iy=py+hh+th+gap;
 g.save();rr(g,ix,iy,iw,ih,r);g.clip();g.drawImage(img,ix,iy,iw,ih);g.restore();
 }
-try{$("out").src=c.toDataURL("image/png")}catch(e){}
+lastC=c;crop={t:cropT,b:cropB};try{$("out").src=c.toDataURL("image/png")}catch(e){}
 }
 function load(inp,cb){inp.onchange=function(e){var file=e.target.files[0];if(!file)return;var im=new Image();im.onload=function(){cb(im);draw()};im.src=URL.createObjectURL(file)}}
 load($("f"),function(im){img=im});
@@ -184,13 +195,25 @@ var id=$("did").value.replace(/\D/g,"");
 if(id.length<17||id.length>20){setStatus("Enter a valid Discord ID (17 to 20 digits).",false);return}
 setStatus("Fetching...",true);
 var name=null,url=null,errs=[];
-try{var r=await fetch("https://api.lanyard.rest/v1/users/"+id);var j=await r.json();if(j&&j.success&&j.data&&j.data.discord_user){var u=j.data.discord_user;name=u.global_name||u.username;url=u.avatar?"https://cdn.discordapp.com/avatars/"+u.id+"/"+u.avatar+"."+(u.avatar.startsWith("a_")?"gif":"png")+"?size=128":"https://cdn.discordapp.com/embed/avatars/0.png"}else{errs.push("Lanyard: "+((j&&j.error&&j.error.message)||"user not found"))}}catch(e){errs.push("Lanyard: "+e.message)}
-if(!name){var bk=["https://discordlookup.mesavirep.xyz/v1/user/","https://discordlookup.mesalytic.moe/v1/user/"];for(var bi=0;bi<bk.length&&!name;bi++){try{var r2=await fetch(bk[bi]+id);var d=await r2.json();if(d&&d.username){name=d.username;url=(d.avatar&&d.avatar.link)||"https://cdn.discordapp.com/embed/avatars/0.png"}else{errs.push("Backup "+(bi+1)+": "+((d&&d.message)||("HTTP "+r2.status)))}}catch(e){errs.push("Backup "+(bi+1)+": "+e.message)}}}
+try{var r=await fetch("https://corsproxy.io/?https://api.lanyard.rest/v1/users/"+id);var j=await r.json();if(j&&j.success&&j.data&&j.data.discord_user){var u=j.data.discord_user;name=u.global_name||u.username;url=u.avatar?"https://cdn.discordapp.com/avatars/"+u.id+"/"+u.avatar+"."+(u.avatar.startsWith("a_")?"gif":"png")+"?size=128":"https://cdn.discordapp.com/embed/avatars/0.png"}else{errs.push("Lanyard: "+((j&&j.error&&j.error.message)||"user not found"))}}catch(e){errs.push("Lanyard: "+e.message)}
+if(!name){var bk=["https://corsproxy.io/?https://discordlookup.mesavirep.xyz/v1/user/","https://corsproxy.io/?https://discordlookup.mesalytic.moe/v1/user/"];for(var bi=0;bi<bk.length&&!name;bi++){try{var r2=await fetch(bk[bi]+id);var d=await r2.json();if(d&&d.username){name=d.global_name||d.display_name||d.username;url=(d.avatar&&d.avatar.link)||"https://cdn.discordapp.com/embed/avatars/0.png"}else{errs.push("Backup "+(bi+1)+": "+((d&&d.message)||("HTTP "+r2.status)))}}catch(e){errs.push("Backup "+(bi+1)+": "+e.message)}}}
+if(!name){try{var r3=await fetch("https://corsproxy.io/?https://japi.rest/discord/v1/user/"+id);var d3=await r3.json();if(d3&&d3.data&&(d3.data.displayName||d3.data.username)){name=d3.data.displayName||d3.data.username;url=d3.data.avatarURL||"https://cdn.discordapp.com/embed/avatars/0.png"}else{errs.push("Japi: "+((d3&&d3.message)||("HTTP "+r3.status)))}}catch(e){errs.push("Japi: "+e.message)}}
 if(!name){setStatus("Could not fetch this user. "+errs.join(" | "),false);return}
 $("u").value=name;draw();
 loadAv(url,function(im){av=im;saveProfile();draw();setStatus("Imported "+name,true)},function(){saveProfile();draw();setStatus("Name imported, but the picture could not load.",false)});
 }
 $("dimp").onclick=importId;
+function dlImage(){
+if(!lastC)return;
+var h=Math.max(10,Math.round(crop.b-crop.t)),o=document.createElement("canvas");o.width=lastC.width;o.height=h;
+o.getContext("2d").drawImage(lastC,0,Math.round(crop.t),lastC.width,h,0,0,lastC.width,h);
+o.toBlob(async function(b){
+if(!b)return;
+try{var d=(window.claude&&window.claude.use)?await window.claude.use("downloads"):null;
+if(d){await d.save({filename:"discord-frame.png",data:b});return}}catch(e){if(e&&e.code==="declined")return}
+var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="discord-frame.png";document.body.appendChild(a);a.click();a.remove();
+},"image/png")}
+$("dl").onclick=dlImage;
 var dtm;$("did").addEventListener("input",function(){clearTimeout(dtm);var v=$("did").value.replace(/\D/g,"");if(v.length>=17&&v.length<=20)dtm=setTimeout(importId,500)});
 $("dt").value=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
 shuf();$("shuf").onclick=function(){shuf();draw()};load($("af2"),function(im){av2=im});
